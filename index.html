@@ -1424,7 +1424,7 @@ html[data-theme] #view .k2-opt:disabled { opacity: 1; }
 html[data-theme] #view .k2 .btn.k2-opt.richtig, .k2-opt.richtig { border: 2px solid var(--good, #237447) !important; background: color-mix(in srgb, var(--good, #237447) 16%, var(--paper)) !important; font-weight: 700; }
 html[data-theme] #view .k2 .btn.k2-opt.falsch, .k2-opt.falsch { border: 2px solid var(--bad, #a8372d) !important; background: color-mix(in srgb, var(--bad, #a8372d) 12%, var(--paper)) !important; }
 .k2-opt.richtig::before { content: "✓ "; color: var(--good, #237447); } .k2-opt.falsch::before { content: "✗ "; color: var(--bad, #a8372d); }
-.k2-note.empfohlen { outline: 3px solid var(--brand); }
+.k2-auswahl-aktion { margin-top: 12px; }
 .k2-konzept { text-align: left; margin: 10px 0 0; } .k2-konzept dt { font-weight: 750; margin-top: 8px; color: var(--brand); } .k2-konzept dd { margin: 2px 0 0; }
 .io-flaeche { position: relative; display: block; width: 100%; max-width: 760px; margin: 8px auto; border-radius: 12px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .io-flaeche img { display: block; width: 100%; height: auto; pointer-events: none; }
@@ -28296,7 +28296,7 @@ function zurueckspielen(frisch, daten) {
        eigene Rotation; Kopfrechnen ist erzeugt, Schreiben speichert Entwürfe. */
     { name: "karten",
       holen: function () { var r = kstate.k2, s = S(); if (!r || !r.karten) return null; return kstate.tab === "cards" || (!kstate.tab && s && s.tab === "Karten") ? r : null; },
-      stand: function (r) { return { i: r.i, n: r.karten.length, beantwortet: !!r.offen }; } },
+      stand: function (r) { return { i: r.i, n: r.karten.length, beantwortet: !!r.offen, fertig: !!r.beendet }; } },
     { name: "texte",
       holen: function () { return /^(read|dikt|hoer)$/.test(String(kstate.tab)) && kstate.tx && kstate.tx.reihenfolge ? kstate.tx : null; },
       stand: function (t) { return { i: t.i, n: t.reihenfolge.length, beantwortet: !!(t.ergebnis || (t.eingabe && String(t.eingabe).trim()) || t.satzI) }; } },
@@ -28385,10 +28385,24 @@ function zurueckspielen(frisch, daten) {
       return frage("Test verlassen?", "Abgegebene Antworten bleiben gespeichert. " + (Number.isFinite(a.o.pausiert) ? "Der Test bleibt pausiert." : "Die Zeit läuft weiter."),
         [["bleiben", "Im Test bleiben", true], ["gehen", "Verlassen"]], "as-verlassen");
     }
+    if (a.lauf.name === "karten") {
+      var knoepfe = [["bleiben", "Weiter üben", true]];
+      if (window.__KARTEN?.rundeAuswertbar?.(a.o)) knoepfe.push(["auswertung", "Auswertung anzeigen"]);
+      knoepfe.push(["gehen", "Verlassen"]);
+      return frage("Kartei-Runde verlassen?", "Deine bewerteten Antworten bleiben gespeichert.", knoepfe, "as-verlassen");
+    }
     return frage(istKind() ? "Aufgabe verlassen?" : "Übung verlassen?",
       (istKind() ? "Du bist mitten in einer Übung" : "Du bist mitten in einer Übung") + (st.n > 1 ? " (" + h(standText(st)) + ")" : "") + ". "
         + (felderVon(a) ? "Dein Stand wird gespeichert — du kannst später genau hier weitermachen." : "Was du schon bearbeitet hast, bleibt gespeichert."),
       [["bleiben", istKind() ? "Weiter üben" : "Weiter üben", true], ["gehen", "Verlassen"]], "as-verlassen");
+  }
+  function ausstiegBestaetigt(a, w) {
+    if (a.lauf.name === "karten" && (w === "auswertung" || w === "gehen")) {
+      window.__KARTEN?.rundeVerlassen?.(w === "auswertung");
+    }
+    if (w !== "gehen") return false;
+    merkeStand(a);
+    return true;
   }
   var ziel0 = typeof window.addEventListener === "function" ? window : document;
   /* M55: Jeder Eintrag im Menü schließt das Menü — auch der Bereich, in dem man schon ist
@@ -28408,8 +28422,7 @@ function zurueckspielen(frisch, daten) {
     halt(e);
     try { document.body.classList.remove("navopen"); } catch (x) {}
     nachfragen(a).then(function (w) {
-      if (w !== "gehen") return;
-      merkeStand(a);
+      if (!ausstiegBestaetigt(a, w)) return;
       durchlass = true;
       /* Der Zurück-Knopf oben geht über history.back() — dessen popstate kommt erst später und
          hätte ein zweites Mal gefragt (Rückmeldung 2026-10-10: „Die Meldung … kommt doppelt“). */
@@ -28431,8 +28444,7 @@ function zurueckspielen(frisch, daten) {
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
       try { history.pushState({ lpSeite: 1 }, ""); } catch (x) {}
       nachfragen(a).then(function (w) {
-        if (w !== "gehen") return;
-        merkeStand(a);
+        if (!ausstiegBestaetigt(a, w)) return;
         durchlass = true;
         history.back();
         setTimeout(function () { durchlass = false; }, 400);
@@ -41057,13 +41069,12 @@ function levenshtein(a, b) {
     karteBeginnen(kstate.k2);
     try { if (typeof FC !== "undefined") FC = null; } catch (e) {}
   }
-  function bewertungsKnoepfe(st, empfehlung) {
+  function bewertungsKnoepfe(st) {
     var noten = [["wiederholen", "Noch nicht", "gleich nochmal · 1"],
       ["check", "Gewusst", "in " + naechsteTage(st, 1) + " Tg. · 2"],
       ["strom", "Zu leicht", "in " + naechsteTage(st, 2) + " Tg. · 3"]];
     return '<div class="k2-knoepfe" role="group" aria-label="Wie gut wusstest du es?">' + noten.map(function (note, i) {
-      return '<button class="btn k2-note n' + i + (empfehlung && i === 0 ? ' empfohlen' : '')
-        + '" data-k2="note" data-k2-note="' + i + '"' + (empfehlung && i > 0 ? ' disabled' : '') + '>'
+      return '<button class="btn k2-note n' + i + '" data-k2="note" data-k2-note="' + i + '">'
         + '<span class="k2-note-titel">' + icon(note[0]) + '<span>' + note[1] + '</span></span><small>' + note[2] + '</small></button>';
     }).join("") + '</div>';
   }
@@ -41073,12 +41084,15 @@ function levenshtein(a, b) {
   }
   function htmlRunde() {
     var r = kstate.k2;
-    if (r.i >= r.karten.length) {   /* Rückmeldung 2026-10-10: „Die Übersicht Runde geschafft sieht nicht gut aus!“ */
-      var l2 = lage(vorrat(r.sc), lies(standKey(r.sc), {}), Date.now()), weiter = l2.faellig.length + Math.min(l2.neu.length, NEU_JE_RUNDE);
+    if (r.beendet || r.i >= r.karten.length) {
+      var l2 = r.beendet ? null : lage(vorrat(r.sc), lies(standKey(r.sc), {}), Date.now());
+      var weiter = l2 && l2.faellig.length + Math.min(l2.neu.length, NEU_JE_RUNDE);
       var ergebnis = { direkt: 0, wiederholt: 0, offen: 0 };
       r.rundenstand.forEach(function (stand) { ergebnis[stand]++; });
       var erstFalsch = ergebnis.wiederholt + ergebnis.offen;
-      return '<div class="hb k2"><section class="k2-ende" role="status" data-testid="k2-ende"><div class="k2-ende-em" aria-hidden="true">' + (r.ok >= r.bad ? "🎉" : "💪") + "</div><h2>Runde geschafft!</h2>"
+      return '<div class="hb k2"><section class="k2-ende" role="status" data-testid="k2-ende"><div class="k2-ende-em" aria-hidden="true">' + (r.beendet ? icon("liste") : r.ok >= r.bad ? "🎉" : "💪") + '</div><h2 tabindex="-1">'
+        + (r.beendet ? "Runde vorzeitig beendet" : "Runde geschafft!") + '</h2>'
+        + (r.beendet ? '<p class="k2-kartenstat">' + r.rundenstand.size + ' ' + (r.rundenstand.size === 1 ? 'Karte' : 'Karten') + ' bewertet</p>' : '')
         + '<div class="k2-ende-zahlen"><div class="gut" data-testid="k2-erster-versuch"><h3>Erster Versuch</h3><b>' + ergebnis.direkt
         + '</b><span>richtig</span><small>' + erstFalsch + ' falsch</small></div>'
         + '<div class="gut" data-testid="k2-wiederholungen"><h3>Wiederholung</h3><b>' + ergebnis.wiederholt
@@ -41086,7 +41100,7 @@ function levenshtein(a, b) {
         + (r.zeiten ? '<p class="k2-kartenstat">Ø ' + sekundenText(r.zeiten.summe / r.zeiten.anzahl) + ' Antwortzeit · '
           + r.zeiten.abgelaufen + ' von ' + r.zeiten.anzahl + ' Antworten nach Zeitablauf</p>' : '')
         + '<div class="k2-ende-knoepfe">' + (weiter ? '<button class="btn btn-primary" data-k2="nochmal" data-testid="k2-nochmal">▶ Nächste Runde<small>' + h([l2.faellig.length ? l2.faellig.length + " fällig" : "", Math.min(l2.neu.length, NEU_JE_RUNDE) ? Math.min(l2.neu.length, NEU_JE_RUNDE) + " neu" : ""].filter(Boolean).join(" + ")) + "</small></button>" : "")
-        + '<button class="btn' + (weiter ? "" : " btn-primary") + '" data-k2="ende">Zur Übersicht</button>' + bewertungRueckKnopf(r) + '</div></section></div>';
+        + '<button class="btn' + (weiter ? "" : " btn-primary") + '" data-k2="ende">Zur Übersicht</button>' + (r.beendet ? "" : bewertungRueckKnopf(r)) + '</div></section></div>';
     }
     var c = r.karten[r.i], st = lies(standKey(r.sc), {})[c.w];
     if (c.uebung) return htmlTypRunde(r, Object.assign({}, c, { typ: "auswahl", karte: c.uebung }), st);
@@ -41098,7 +41112,7 @@ function levenshtein(a, b) {
     if (c.kontext) s += '<p class="k2-kontext" data-testid="k2-kontext"><span>Kontext</span> <span lang="' + h(c.kontextSprache) + '">' + h(c.kontext) + '</span></p>';
     s += kartenZahlen(st);
     if (!r.offen) s += '<p class="k2-tipp">' + (c.rueck ? "Wie heißt das auf " + (lang(r.sc) === "en" ? "Englisch" : "Deutsch") + "? Erst überlegen — dann aufdecken." : "Weißt du, was das heißt? Erst überlegen — dann aufdecken.") + '</p></div>' + antwortKnopf() + extra;
-    else s += htmlRueckseite(r.sc, c) + "</div>" + bewertungsKnoepfe(st, false) + extra;
+    else s += htmlRueckseite(r.sc, c) + "</div>" + bewertungsKnoepfe(st) + extra;
     return s + "</div>";
   }
   /* ---------- M46: Kartentypen (app/kern/kartentypen.js) ----------
@@ -41174,7 +41188,6 @@ function levenshtein(a, b) {
         var kl = r.offen ? (i === k.richtig ? " richtig" : i === r.gewaehlt ? " falsch" : "") : (r.gewaehlt === i ? " an" : "");
         return '<button class="btn k2-opt' + kl + '" data-k2="wahl" data-k2-wahl="' + i + '" aria-pressed="' + (i === r.gewaehlt) + '"' + (r.offen ? " disabled" : "") + ">" + h(k.optionen[i]) + "</button>";
       }).join("") + "</div>";
-      if (!r.offen) vorn += '<button class="btn btn-primary" data-k2="wahl-pruefen"' + (r.gewaehlt == null ? " disabled" : "") + '>Prüfen</button>';
       if (r.offen) hinten = '<p class="k2-vergleich ' + (r.gewaehlt === k.richtig ? "gut" : "noch") + '" data-testid="k2-vergleich">' + (r.gewaehlt === k.richtig ? "✓ Richtig!" : "Richtig ist: " + h(k.optionen[k.richtig])) + "</p>"
         + (k.erklaerung ? '<div class="k2-neben">' + zeilen(k.erklaerung) + "</div>" : "");
     } else if (c.typ === "konzept") {
@@ -41187,12 +41200,15 @@ function levenshtein(a, b) {
       vorn = (k.titel ? '<div class="k2-wort k2-lang">' + h(k.titel) + "</div>" : "") + bildHtml(k, c.teil, r.offen);
       if (!r.offen) vorn += '<p class="k2-tipp">Was steckt unter dem markierten Feld?</p>';
     }
-    s += vorn + hinten + kartenZahlen(st) + "</div>";
-    var extra = "";   /* M71: die Aktionen stehen im Menü „⋯“ oben rechts auf der Karte (kartenMenue) */
-    if (!r.offen) {
-      if (c.typ !== "auswahl") s += antwortKnopf();
-    } else s += bewertungsKnoepfe(st, c.typ === "auswahl" && r.gewaehlt !== k.richtig);
-    return s + extra + "</div>";
+    s += vorn + hinten;
+    if (c.typ === "auswahl") {
+      s += '<div class="k2-auswahl-aktion">' + (r.offen
+        ? '<button class="btn btn-primary" data-k2="wahl-weiter">Weiter ' + icon("weiter") + '</button>'
+        : '<button class="btn btn-primary" data-k2="wahl-pruefen"' + (r.gewaehlt == null ? " disabled" : "") + '>Prüfen</button>') + '</div>';
+    }
+    s += kartenZahlen(st) + "</div>";
+    if (c.typ !== "auswahl") s += r.offen ? bewertungsKnoepfe(st) : antwortKnopf();
+    return s + "</div>";
   }
 
   /* ---------- M46: Karte anlegen ---------- */
@@ -41519,11 +41535,24 @@ function levenshtein(a, b) {
     r.antwortMs = Math.max(0, Date.now() - r.seit);
     r.offen = true;
   }
+  function auswahlWeiter(r) {
+    var auswahl = r.offen && auswahlVon(r.karten[r.i]);
+    if (auswahl) benoten(r.gewaehlt === auswahl.richtig ? 1 : 0);
+  }
+  function rundeVerlassen(auswerten) {
+    var r = kstate.k2;
+    if (!r || r.beendet) return;
+    auswahlWeiter(r);
+    if (!auswerten) { kstate.k2 = null; return; }
+    r.beendet = r.i < r.karten.length;
+    neu();
+    document.querySelector(".k2-ende h2")?.focus();
+  }
   function benoten(note) {
     var r = kstate.k2;
-    if (!r || !r.offen || r.i >= r.karten.length || ![0, 1, 2].includes(note)) return;
+    if (!r || r.beendet || !r.offen || r.i >= r.karten.length || ![0, 1, 2].includes(note)) return;
     var c = r.karten[r.i], auswahl = auswahlVon(c);
-    if (note > 0 && auswahl && r.gewaehlt !== auswahl.richtig) return;
+    if (auswahl && note !== (r.gewaehlt === auswahl.richtig ? 1 : 0)) return;
     var standVorher = r.rundenstand.get(c.w);
     var d = lies(standKey(r.sc), {}), jetzt = Date.now();
     var e = bewerte(d[c.w], note, jetzt, { dauer: r.antwortMs, wiederholung: standVorher !== undefined });
@@ -41615,6 +41644,7 @@ function levenshtein(a, b) {
     else if (was === "zeigen" && kstate.k2) { var tip = document.querySelector("[data-k2-tippen]"); aufdecken(kstate.k2, tip?.value); }
     else if (was === "wahl" && kstate.k2 && !kstate.k2.offen) kstate.k2.gewaehlt = +t.getAttribute("data-k2-wahl");
     else if (was === "wahl-pruefen" && kstate.k2) aufdecken(kstate.k2);
+    else if (was === "wahl-weiter" && kstate.k2) auswahlWeiter(kstate.k2);
     else if (was === "neu") neueKarteStart();
     else if (was === "neu-zu") kstate.k2neu = null;
     else if (was === "neu-typ" && kstate.k2neu) { neuMerken(); kstate.k2neu.typ = t.getAttribute("data-k2-typ"); kstate.k2neu.fehler = ""; kstate.k2neu.gespeichert = false; }
@@ -41680,7 +41710,8 @@ function levenshtein(a, b) {
     neu();
     if (was === "prio") document.querySelector('[data-k2="prio"]')?.focus({ preventScroll: true });
     if (was === "wahl") document.querySelector('[data-k2-wahl="' + kstate.k2.gewaehlt + '"]')?.focus({ preventScroll: true });
-    if (was === "wahl-pruefen") document.querySelector("[data-k2-note]")?.focus({ preventScroll: true });
+    if (was === "wahl-pruefen") document.querySelector('[data-k2="wahl-weiter"]')?.focus();
+    if (was === "wahl-weiter") document.querySelector('.k2-ende h2, [data-k2="wahl"], [data-k2="zeigen"]')?.focus();
   }, true);
   document.addEventListener("toggle", function (e) {
     var id = e.target.dataset?.k2Fachpanel;
@@ -41728,15 +41759,19 @@ function levenshtein(a, b) {
   }, true);
   ziel.addEventListener("keydown", function (e) {
     var r = kstate.k2;
-    if (!r || !aktiv() || r.i >= r.karten.length || kstate.k2edit || kstate.k2neu) return;
+    if (!r || r.beendet || !aktiv() || r.i >= r.karten.length || kstate.k2edit || kstate.k2neu) return;
     if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
     var tag = e.target && e.target.tagName;
     if (e.key === "Enter" && e.target && e.target.hasAttribute && e.target.hasAttribute("data-k2-tippen") && !r.offen) { e.preventDefault(); aufdecken(r, e.target.value); neu(); return; }   /* M46 */
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target.closest?.(".k2-mehr")) return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target.closest?.(".k2-mehr, .ps-hinter")) return;
     if (!r.offen && (e.key === " " || e.key === "Enter") && tag !== "BUTTON") {
       e.preventDefault(); aufdecken(r); if (r.offen) neu();
     }
-    else if (r.offen && (e.key === "1" || e.key === "2" || e.key === "3")) { e.preventDefault(); benoten(+e.key - 1); neu(); }
+    else if (r.offen && auswahlVon(r.karten[r.i])) {
+      if ((e.key === " " || e.key === "Enter") && tag !== "BUTTON") {
+        e.preventDefault(); document.querySelector('[data-k2="wahl-weiter"]')?.click();
+      }
+    } else if (r.offen && (e.key === "1" || e.key === "2" || e.key === "3")) { e.preventDefault(); benoten(+e.key - 1); neu(); }
   }, true);
 
   /* Das Wörter-Lexikon der Kinder verspricht ebenfalls einen Beispielsatz
@@ -41808,6 +41843,8 @@ function levenshtein(a, b) {
   /* für „🔁 Wiederholen“ (p78) und Tests */
   window.__KARTEN = {
     testVorrat: testVorrat,
+    rundeAuswertbar: function (r) { return r.rundenstand.size > 0 || (r.offen && !!auswahlVon(r.karten[r.i])); },
+    rundeVerlassen: rundeVerlassen,
     faellig: function () { var p = profil(); if (!p) return []; var b = (p.type === "kid" ? ["kid-en", "kid-de"] : ["ad-" + sprache()]).concat(stapelListe().map(function (st) { return "eigen-" + st.id; }));
       return b.map(function (sc) { return { sc: sc, fach: fachName(sc), n: faellig(sc) }; }).filter(function (x) { return x.n > 0; }); },
     oeffnen: function (sc) { kstate.k2Satz = null; kstate.k2buch = false; kstate.k2 = null; kstate.fcStapel = sc && /^eigen-/.test(sc) ? sc.slice(6) : null; if (istKind()) { kstate.fcFach = lang(sc || "kid-en"); kstate.tab = "cards"; } else { kstate.tab = null; try { state.tab = "Karten"; } catch (e) {} } neu(); },
@@ -52518,7 +52555,7 @@ try{if(typeof render==="function")render()}catch(e){}
 try{var hp=document.querySelector("header p");
     if(hp&&hp.innerHTML.indexOf("Mathematik")<0){hp.innerHTML=hp.innerHTML.replace(/<b>v[0-9.]+<\/b>/,"").replace(/\s·\s*$/,"")+' · Lernen · Üben · Prüfen · <b>v3.2.1</b>'}
     var fw=document.querySelector("footer .wrap");
-    if(fw&&fw.innerHTML.indexOf("1.36")<0){fw.innerHTML=fw.innerHTML.replace(/Version [0-9.]+/g,"Version 3.2.1 · Stand 01.12.2026 18:43")}}catch(e){}
+    if(fw&&fw.innerHTML.indexOf("1.36")<0){fw.innerHTML=fw.innerHTML.replace(/Version [0-9.]+/g,"Version 3.2.1 · Stand 01.12.2026 19:09")}}catch(e){}
 })();
 
 </script>
