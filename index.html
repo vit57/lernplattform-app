@@ -3252,6 +3252,60 @@ html[data-theme="dunkel"] .natur {
 .wo-bewertungen li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; }
 .wo-bewertungen small { display: block; color: var(--ink2); }
 .wo-bewertungen .btn, .wo-seite .wo-knoepfe .btn { min-height: 44px; }
+
+/* Runden- und Wochenvergleich */
+.lv-vergleich {
+  margin: 16px auto 0;
+  max-width: 720px;
+  min-width: 0;
+  text-align: start;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.k2-ende + .lv-vergleich { max-width: 560px; }
+.st > .lv-vergleich { max-width: none; }
+.lv-vergleich summary {
+  cursor: pointer;
+  padding: 14px 16px;
+  font-weight: 700;
+}
+.lv-vergleich summary:focus-visible { outline-offset: -4px; border-radius: 12px; }
+.lv-inhalt { padding: 0 16px 16px; }
+.lv-filter { display: flex; flex-wrap: wrap; gap: 12px; }
+.lv-filter label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink2);
+  font-size: .9em;
+}
+.lv-filter select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper2);
+  color: var(--ink);
+  font: inherit;
+}
+.lv-hinweis { color: var(--ink2); font-size: .9em; margin: 12px 0; }
+.lv-zahlen { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 6px 0 0; }
+.lv-zahlen dt { color: var(--ink2); font-size: .82em; }
+.lv-zahlen dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.lv-gesamt { padding: 10px 12px; background: var(--paper2); border-radius: 10px; }
+.lv-gesamt dd { font-weight: 650; }
+.lv-gruppe { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.lv-gruppe summary { padding: 10px 12px; }
+.lv-gruppe.gut .lv-delta { color: var(--good); }
+.lv-gruppe.schwach .lv-delta { color: var(--bad); }
+.lv-gruppe ul { margin: 0; padding: 0 12px; list-style: none; }
+.lv-gruppe li { border-top: 1px solid var(--line); padding: 10px 0; overflow-wrap: anywhere; }
+.lv-zeilenkopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.lv-delta { font-size: .85em; font-weight: 650; font-variant-numeric: tabular-nums; }
 </style>
 <script>
 /* Läuft im <head>, vor der ganzen App: Änderungsstempel für den
@@ -3369,7 +3423,7 @@ function lernpfadVereinen(a, b) {
    einmal, nach Zeit geordnet, die jüngsten 5 000. */
 function ereignisseVereinen(a, b) {
   const nachId = new Map();
-  for (const e of [...a, ...b]) if (e && e.i && !nachId.has(e.i)) nachId.set(e.i, e);
+  for (const e of [...a, ...b]) if (e && e.i && (!nachId.has(e.i) || e.zurueckgenommen)) nachId.set(e.i, e);
   return [...nachId.values()].sort((x, y) => x.t - y.t || vergleiche(String(x.i), String(y.i))).slice(-5000);
 }
 
@@ -28255,7 +28309,7 @@ function zurueckspielen(frisch, daten) {
       },
       nachher: function (l) { l.auswahl = []; l.fb = null; l.eingabe = null; l.qStart = null; l.aufgeloest = false; l.regel = false; } },
     { name: "uebung",
-      holen: function () { var m = Mod(); return m && m.run && !kstate.lp && document.querySelector("#view .m127-bar, #view .m127-res") ? m.run : null; },
+      holen: function () { var m = Mod(); return m && m.run && kstate.tab !== "lernpfad" && document.querySelector("#view .m127-bar, #view .m127-res") ? m.run : null; },
       stand: function (r) { return { i: r.i, n: r.items.length, beantwortet: !!r.answered }; },
       schluessel: function (r) { return "run:" + (r.examId || r.topicId || r.title) + ":" + r.items.length; },
       felder: function () { return ["items", "i", "ok", "log", "startAt"]; },
@@ -28329,7 +28383,7 @@ function zurueckspielen(frisch, daten) {
     var f = felderVon(a), st = standVon(a);
     if (!f || !st) return;
     var key = a.lauf.schluessel(a.o);
-    if (begonnen(st)) ablageSchreiben(merken(ablage(), key, schnappschuss(a.o, f), { i: st.i, n: st.n }, Date.now()));
+    if (begonnen(st)) ablageSchreiben(merken(ablage(), key, schnappschuss(a.o, f.concat("analyselauf", "analyseIndex")), { i: st.i, n: st.n }, Date.now()));
     else if (st.n && st.i >= st.n) { var v = ablage(); if (v.e && v.e[key]) ablageSchreiben(vergessen(v, key)); }
   }
 
@@ -36360,7 +36414,7 @@ function tagDatum(t) {
 /** Vereinigung über die Kennung, zeitlich geordnet. @param {...(readonly any[]|null|undefined)} listen */
 function vereinigen(...listen) {
   const m = new Map();
-  for (const l of listen) for (const e of l || []) if (e && e.i != null && !m.has(e.i)) m.set(e.i, e);
+  for (const l of listen) for (const e of l || []) if (e && e.i != null && (!m.has(e.i) || e.zurueckgenommen)) m.set(e.i, e);
   return [...m.values()].sort(ordnung);
 }
 
@@ -36385,6 +36439,7 @@ function verdichten(ev, tage, jetzt, monate = VERDICHTEN_NACH_MONATEN) {
   let verdichtet = 0;
   for (const e of vereinigen(ev)) {
     if (e.t >= g) { roh.push(e); continue; }
+    if (e.zurueckgenommen) continue;
     const k = tagDatum(e.t) + '|' + e.f + '|' + (e.s || '');
     if (vorher.has(k)) continue;                 /* dieser Tag ist schon gezählt */
     const a = schon.get(k) || { tag: tagDatum(e.t), f: e.f, s: e.s || null, n: 0, ok: 0, d: 0 };
@@ -36485,11 +36540,11 @@ function aktiv(u, t) {
       ARCHIV[pid] = vereinigen(aussen, vorher);
       GESCHRIEBEN[pid] = roh;
       /* was von außen kam, gehört auch ins Archiv */
-      if (db) idbSchreiben(pid, aussen.filter(function (e) { return e && !bekannt[e.i]; }));
+      if (db) idbSchreiben(pid, aussen.filter(function (e) { return e && (!bekannt[e.i] || e.zurueckgenommen); }));
     }
     return ARCHIV[pid];
   }
-  function ereignisse() { var p = profil(); return p ? logVon(p.id) : []; }
+  function ereignisse() { var p = profil(); return p ? logVon(p.id).filter(function (e) { return !e.zurueckgenommen; }) : []; }
   function merke(pr) { offen.push(pr); pr.then(function () { offen.splice(offen.indexOf(pr), 1); }, function () { offen.splice(offen.indexOf(pr), 1); }); return pr; }
   function idbSchreiben(pid, liste) {
     if (!db || !liste.length) return Promise.resolve();
@@ -36504,10 +36559,21 @@ function aktiv(u, t) {
   function hinzufuegen(e) {
     var p = profil();
     if (!p || p.type === "baby") return;
+    if (window.__LERNVERGLEICH) window.__LERNVERGLEICH.zuordnen(e);
     var liste = logVon(p.id);
     liste.push(e);
     spiegelSchreiben(p.id, liste);
     idbSchreiben(p.id, [e]);
+  }
+  function zuruecknehmen(id) {
+    var p = profil();
+    if (!p || !id) return;
+    var liste = logVon(p.id), index = liste.findIndex(function (e) { return e.i === id; });
+    if (index < 0 || liste[index].zurueckgenommen) return;
+    var ersetzt = Object.assign({}, liste[index], { zurueckgenommen: true });
+    liste[index] = ersetzt;
+    spiegelSchreiben(p.id, liste);
+    idbSchreiben(p.id, [ersetzt]);
   }
   /* Übernahme aus Sicherung oder Abgleich: vereinigen (ersetzen: nur die Datei). */
   function logUebernehmen(pid, liste, ersetzen) {
@@ -36636,12 +36702,22 @@ function aktiv(u, t) {
     var text = (el.textContent || "").replace(/\?$/, "").trim();
     return { text: text, treffer: window.__HILFE && window.__HILFE.finde ? window.__HILFE.finde(text) : null };
   }
+  function engineAntwort(r, q, antwort, dauer) {
+    var fr = kurz(String(q.q || antwort.q || "").replace(/<[^>]+>/g, ""), 160);
+    var treffer = window.__HILFE?.finde(fr);
+    var skill = q.skill || treffer?.skill || null;
+    var richtigeOption = Number.isInteger(q.c) ? q.o?.[q.c] : "";
+    var richtig = antwort.sol || richtigeOption || q.a || "";
+    var gegeben = r.input || (Number.isInteger(r.pick) ? q.o?.[r.pick] : "");
+    hinzufuegen({ i: kennung(), t: Date.now(), f: fachVon(skill), s: skill, ok: antwort.ok ? 1 : 0,
+      q: fr, a: q.id || undefined, g: kurz(gegeben, 80), r: kurz(richtig, 80), d: Math.min(dauer, 600000), w: "app" });
+  }
   function pruefen(neue) {
     var t = String(kstate.tab || "");
     if (OHNE[t] || t.indexOf("hub-") === 0) return;
     if (t === "write" && window.__SCHREIBEN && window.__SCHREIBEN.aktiv()) return;   /* M22: p89 schreibt selbst ins Log */
     var view = document.getElementById("view");
-    if (!view) return;
+    if (!view || window.__AUFGABE?.aktiv()?.lauf.name === "uebung") return;
     var f = aktuelleFrage(view);
     if (f && f.text !== frageJetzt) { frageJetzt = f.text; frageSeit = aktiveZeit(); }   /* M6: reine Bearbeitungszeit */
     /* Beim Prüfen zeichnet die Engine neu; das Merkmal der Frage setzt p75
@@ -36980,7 +37056,7 @@ function aktiv(u, t) {
     neu();
   }, true);
 
-  window.__ELTERN = { oeffnen: oeffnen, ereignisse: ereignisse, hinzufuegen: hinzufuegen, serie: function () { return serie(ereignisse(), Date.now()); },
+  window.__ELTERN = { oeffnen: oeffnen, ereignisse: ereignisse, hinzufuegen: hinzufuegen, zuruecknehmen: zuruecknehmen, engineAntwort: engineAntwort, serie: function () { return serie(ereignisse(), Date.now()); },
     /* M6: vollständige Logs, Übernahme aus Sicherung/Abgleich, ausstehende Schreibvorgänge, aktive Zeit */
     alleLogs: alleLogs, logUebernehmen: logUebernehmen, warten: warten, aktiveZeit: aktiveZeit,
     tage: function () { var p = profil(); return p ? (TAGE[p.id] || []) : []; }, bereit: false,
@@ -41555,9 +41631,10 @@ function levenshtein(a, b) {
     if (auswahl && note !== (r.gewaehlt === auswahl.richtig ? 1 : 0)) return;
     var standVorher = r.rundenstand.get(c.w);
     var d = lies(standKey(r.sc), {}), jetzt = Date.now();
+    var ereignisId = jetzt.toString(36) + Math.random().toString(36).slice(2, 7);
     var e = bewerte(d[c.w], note, jetzt, { dauer: r.antwortMs, wiederholung: standVorher !== undefined });
     /* M71: die letzte Bewertung lässt sich zurücknehmen (Knopf „↶“ über der Karte) */
-    r.vorige = { i: r.i, ok: r.ok, bad: r.bad, karten: r.karten.slice(), stand: d[c.w] ?? null, w: c.w,
+    r.vorige = { i: r.i, ereignisId: ereignisId, ok: r.ok, bad: r.bad, karten: r.karten.slice(), stand: d[c.w] ?? null, w: c.w,
       rundenstand: standVorher, zeiten: r.zeiten, seit: r.seit, antwortMs: r.antwortMs, getippt: r.getippt, gewaehlt: r.gewaehlt };
     if (standVorher === undefined) r.rundenstand.set(c.w, note > 0 ? "direkt" : "offen");
     else if (standVorher === "offen" && note > 0) r.rundenstand.set(c.w, "wiederholt");
@@ -41566,8 +41643,9 @@ function levenshtein(a, b) {
     if (e.nochmal) { r.bad++; r.karten.push(c); } else r.ok++;
     try {
       /* i: je Antwort eindeutig (das Log entdoppelt über i); a: die Karte */
-      if (window.__ELTERN) window.__ELTERN.hinzufuegen({ i: jetzt.toString(36) + Math.random().toString(36).slice(2, 7), a: "fc:" + r.sc + ":" + c.w, t: jetzt, f: fachName(r.sc), s: null, ok: e.nochmal ? 0 : 1,
-        q: String(c.w), r: String(c.tr || ""), d: Math.min(jetzt - r.seit, 120000), w: "karten" });
+      if (window.__ELTERN) window.__ELTERN.hinzufuegen({ i: ereignisId, a: "fc:" + r.sc + ":" + c.w, t: jetzt, f: fachName(r.sc), s: null, ok: e.nochmal ? 0 : 1,
+        q: String(c.w), kartenTitel: String(c.karte?.frage || c.anzeige || c.w), wiederholung: standVorher !== undefined,
+        r: String(c.tr || ""), d: Math.min(jetzt - r.seit, 120000), w: "karten" });
     } catch (x) {}
     /* M72: Punkte für alle Profile (vorher nur Kinder) */
     try { if (typeof K !== "undefined" && K) { if (e.nochmal) K.bad++; else { K.stars++; K.ok++; } if (typeof syncProfile === "function") syncProfile(); } } catch (x) {}
@@ -41679,6 +41757,7 @@ function levenshtein(a, b) {
       var rv = kstate.k2, v0 = rv.vorige, dv = lies(standKey(rv.sc), {});
       if (v0.stand === null) delete dv[v0.w]; else dv[v0.w] = v0.stand;
       schreib(standKey(rv.sc), dv);
+      window.__ELTERN?.zuruecknehmen(v0.ereignisId);
       if (v0.rundenstand === undefined) rv.rundenstand.delete(v0.w);
       else rv.rundenstand.set(v0.w, v0.rundenstand);
       Object.assign(rv, { i: v0.i, ok: v0.ok, bad: v0.bad, karten: v0.karten, zeiten: v0.zeiten, seit: v0.seit,
@@ -52550,12 +52629,251 @@ function verfallAnwenden(stand, punkte, jetzt) {
   };
 })();
 
+(function () {
+  "use strict";
+  /** Lernvergleiche aus den gespeicherten Antworten, unabhängig von der Anzeige. */
+const AUFGABENWEGE = new Set(["lp", "klausur", "diagnose", "uebung", "app", "kartentest", "labor", "rechtschreibung"]);
+
+function vergleichsArt(e) {
+  if (!e || e.zurueckgenommen || (e.ok !== 0 && e.ok !== 1)) return null;
+  if (e.w === "karten") return "woerter";
+  return AUFGABENWEGE.has(e.w) ? "aufgaben" : null;
+}
+
+function vergleichsBereich(e) {
+  if (e.lauf?.bereich) return e.lauf.bereich;
+  if (e.w === "karten") {
+    const stapel = String(e.a || "").match(/^fc:([^:]+):/);
+    return stapel ? "karten:" + stapel[1] : null;
+  }
+  if (e.w === "lp" && e.s) return "lp:lektion:" + e.s;
+  if (e.w === "uebung") {
+    const format = String(e.a || "").match(/^ueb-(.+)-\d+$/);
+    if (format) return "uw:" + format[1].replace(/-c\d+$/, "") + ":" + (e.f === "Englisch" ? "en" : "de");
+  }
+  return null;
+}
+
+function zeitraumPaar(ev, jetzt, tage) {
+  // Ganze lokale Kalendertage, der heutige Tag zählt mit.
+  const grenze = new Date(jetzt);
+  grenze.setHours(0, 0, 0, 0);
+  grenze.setDate(grenze.getDate() - tage + 1);
+  const anfang = +grenze;
+  grenze.setDate(grenze.getDate() - tage);
+  return {
+    aktuell: ev.filter((e) => e.t >= anfang && e.t <= jetzt),
+    davor: ev.filter((e) => e.t >= +grenze && e.t < anfang)
+  };
+}
+
+function rundenPaar(ev, liveId) {
+  const runden = new Map();
+  for (const e of ev) {
+    if (!e.lauf?.id || !e.lauf.bereich || !vergleichsArt(e)) continue;
+    if (!runden.has(e.lauf.id)) runden.set(e.lauf.id, { bereich: e.lauf.bereich, start: e.t, ende: e.t, antworten: [] });
+    const r = runden.get(e.lauf.id);
+    r.start = Math.min(e.t, r.start);
+    r.ende = Math.max(e.t, r.ende);
+    r.antworten.push(e);
+  }
+  const reihe = [...runden.values()].sort((a, b) => b.ende - a.ende);
+  const aktuell = liveId ? runden.get(liveId) : reihe[0];
+  if (!aktuell) return null;
+  const davor = reihe.find((r) => r.bereich === aktuell.bereich && r.ende < aktuell.start);
+  return { aktuell: aktuell.antworten, davor: davor?.antworten || [], aktuellAm: aktuell.start, davorAm: davor?.start };
+}
+
+function zaehle(ev) {
+  const richtig = ev.reduce((anzahl, e) => anzahl + e.ok, 0);
+  return { richtig, n: ev.length, quote: ev.length ? 100 * richtig / ev.length : null };
+}
+
+function gruppiere(ev, ebene) {
+  const gruppen = new Map();
+  for (const e of ev) {
+    const thema = ebene === "themen" && (e.s || e.format);
+    if (ebene === "themen" && !thema) continue;
+    const name = thema || (ebene === "woerter" ? e.kartenTitel || e.q : e.q?.replace(/<[^>]+>/g, ""));
+    const key = thema ? (e.f || "") + "|" + thema : e.a || ((e.f || "") + "|" + (e.s || "") + "|" + name);
+    if (!name) continue;
+    if (!gruppen.has(key)) gruppen.set(key, { name, antworten: [] });
+    gruppen.get(key).antworten.push(e);
+  }
+  return gruppen;
+}
+
+function vergleichsZeilen(neu, alt, ebene) {
+  const art = ebene === "woerter" ? "woerter" : "aufgaben";
+  const aktuell = neu.filter((e) => vergleichsArt(e) === art);
+  const davor = alt.filter((e) => vergleichsArt(e) === art);
+  const jetztGruppen = gruppiere(aktuell, ebene);
+  const davorGruppen = gruppiere(davor, ebene);
+  const zeilen = [...new Set([...jetztGruppen.keys(), ...davorGruppen.keys()])].map((key) => {
+    const j = jetztGruppen.get(key), v = davorGruppen.get(key);
+    const a = zaehle(j?.antworten || []), b = zaehle(v?.antworten || []);
+    // Dieselbe Genauigkeit für angezeigte Quote und Differenz.
+    const delta = a.n && b.n ? Math.round(a.quote) - Math.round(b.quote) : null;
+    return { name: j?.name || v.name, aktuell: a, davor: b, delta };
+  });
+  return { aktuell: zaehle(aktuell), davor: zaehle(davor), zeilen };
+}
+
+
+  var ergebnisSelektor = '[data-testid="k2-ende"],[data-testid="uw-ende"],[data-testid="lp-runde-ergebnis"],'
+    + '[data-testid="lp-ergebnis"],[data-testid="kl-ergebnis"],[data-testid="lp-diagnose-ergebnis"],.m127-res';
+  var alphabet = new Intl.Collator("de");
+  var aufgabenwege = { lp: "lernpfad", klausur: "lernpfad", diagnose: "lernpfad", kartentest: "lernpfad", uebung: "uebungswelt", app: "uebung" };
+
+  function zuordnen(e) {
+    if (e.lauf) return;
+    var a = window.__AUFGABE?.aktiv(), r = a?.o;
+    if (!a || a.lauf.name !== (e.w === "karten" ? "karten" : aufgabenwege[e.w])) return;
+    var bereich = a.lauf.schluessel ? a.lauf.schluessel(r) : "karten:" + r.sc;
+    if (e.w === "uebung") {
+      bereich = "uw:" + r.typ + ":" + r.sp + (r.fehlerRunde ? ":fehler" : "");
+      var typ = r.items[r.i]?.typ;
+      if (typ) e.format = typ;
+    }
+    if (e.w === "app") {
+      bereich = "run:" + (r.examId || r.topicId || r.title);
+      if (!e.s) e.format = r.title || r.topicId;
+    }
+    if (!r.analyselauf) r.analyselauf = { id: e.i, bereich: bereich };
+    e.lauf = r.analyselauf;
+  }
+
+  function h(s) { return esc(String(s)); }
+  function quote(k) { return k.n ? k.richtig + " von " + k.n + " richtig · " + Math.round(k.quote) + " %" : "Keine Antworten"; }
+  function pp(delta) { return (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + " Prozentpunkte"; }
+  function datum(t) { return new Date(t).toLocaleDateString("de-DE"); }
+  function titel(s) {
+    var skill = window.__LERNPFAD?.SKILLS?.[s]?.titel;
+    if (skill) return skill;
+    var uw = window.__UEBUNGSWELT;
+    return uw?.typen("de").concat(uw.typen("en")).find(function (t) { return t[0] === s; })?.[1] || s;
+  }
+
+  function zahl(label, text) {
+    return '<div><dt>' + h(label) + '</dt><dd>' + h(text) + '</dd></div>';
+  }
+  function gruppe(zeilen, name, klasse, filtern, ebene) {
+    var auswahl = zeilen.filter(filtern);
+    if (!auswahl.length) return "";
+    auswahl.sort(function (a, b) { return Math.abs(b.delta || 0) - Math.abs(a.delta || 0) || alphabet.compare(a.name, b.name); });
+    return '<details class="lv-gruppe ' + klasse + '"><summary>' + h(name) + ' · ' + auswahl.length + '</summary><ul>'
+      + auswahl.map(function (z) {
+        var bezeichnung = ebene === "themen" ? titel(z.name) : z.name;
+        if (ebene === "woerter" && bezeichnung.endsWith("⇄")) bezeichnung = bezeichnung.slice(0, -1) + " (Rückrichtung)";
+        var diff = z.delta === null ? "" : '<span class="lv-delta">' + h(pp(z.delta)) + '</span>';
+        return '<li><div class="lv-zeilenkopf"><b>' + h(bezeichnung) + '</b>' + diff + '</div><dl class="lv-zahlen">'
+          + zahl("Aktuell", quote(z.aktuell)) + zahl("Davor", quote(z.davor)) + '</dl></li>';
+      }).join("") + '</ul></details>';
+  }
+
+  function auswertung(aufbau) {
+    var { art, lauf, periode, ebene, versuche } = aufbau;
+    var ev = window.__ELTERN.ereignisse().filter(function (e) { return vergleichsArt(e) === art; });
+    var runden = periode === "runde";
+    var p, info;
+    if (runden) {
+      p = (!lauf && aufbau.kontext) ? null : rundenPaar(ev, lauf?.id);
+      if (!p) return '<p class="lv-hinweis">Für einen Rundenvergleich gibt es noch keine erfasste Runde.</p>';
+      info = (art === "woerter" ? "Gleicher Stapel" : "Gleiche Übung") + ' · Runde vom ' + datum(p.aktuellAm) + (p.davorAm ? ' · davor am ' + datum(p.davorAm) : '');
+    } else {
+      var tage = Number(periode);
+      p = zeitraumPaar(lauf ? ev.filter(function (e) { return vergleichsBereich(e) === lauf.bereich; }) : ev, Date.now(), tage);
+      info = "Letzte " + tage + " Kalendertage einschließlich heute und die " + tage + " Tage davor.";
+    }
+    var alle = versuche === "alle";
+    function mitVersuch(e) { return alle || e.wiederholung === (versuche === "wiederholung"); }
+    var a = vergleichsZeilen(p.aktuell.filter(mitVersuch), p.davor.filter(mitVersuch), ebene);
+    var veraenderung = a.aktuell.n && a.davor.n ? zahl("Veränderung", pp(Math.round(a.aktuell.quote) - Math.round(a.davor.quote))) : "";
+    return '<p class="lv-hinweis">' + h(info) + '</p><dl class="lv-zahlen lv-gesamt">'
+      + zahl("Aktuell", quote(a.aktuell)) + zahl("Davor", quote(a.davor)) + veraenderung + '</dl>'
+      + (!alle ? '<p class="lv-hinweis">Nur Antworten mit erfasstem Versuch.</p>' : '')
+      + (!p.davor.length ? '<p class="lv-hinweis">' + (runden ? "Eine frühere vergleichbare Runde fehlt. Ältere Antworten können im Wochenvergleich erscheinen." : "Für den vorherigen Zeitraum sind keine Antworten erfasst.") + '</p>' : '')
+      + (a.zeilen.some(function (z) { return z.delta !== null; }) ? '<p class="lv-hinweis">Die Anzahl der Antworten zeigt, wie viel Übung hinter einer Quote steckt.</p>' : '')
+      + gruppe(a.zeilen, "Verbessert", "gut", function (z) { return z.delta > 0; }, ebene)
+      + gruppe(a.zeilen, "Gleich geblieben", "", function (z) { return z.delta === 0; }, ebene)
+      + gruppe(a.zeilen, "Verschlechtert", "schwach", function (z) { return z.delta < 0; }, ebene)
+      + gruppe(a.zeilen, "Ohne Vergleichsdaten", "", function (z) { return z.delta === null; }, ebene);
+  }
+
+  function einbauen(ziel, art, r) {
+    var details = document.createElement("details");
+    details.className = "lv-vergleich";
+    details.setAttribute("data-testid", "lv-" + art);
+    var kontext = !!r;
+    var titel = kontext ? "Detaillierte Auswertung" : art === "woerter" ? "Wörter im Vergleich" : "Aufgaben im Vergleich";
+    details.innerHTML = '<summary>' + titel + '</summary><div class="lv-inhalt"><div class="lv-filter">'
+      + '<label>Vergleich<select data-lv-periode>'
+      + '<option value="runde"' + (kontext ? ' selected' : '') + '>Letzte vergleichbare Runde</option>'
+      + '<option value="7"' + (kontext ? '' : ' selected') + '>Letzte 7 Tage</option><option value="28">Letzte 28 Tage</option></select></label>'
+      + (art === "aufgaben" ? '<label>Aufschlüsselung<select data-lv-ebene><option value="themen">Nach Thema</option><option value="aufgaben">Einzelne Aufgaben</option></select></label>'
+        : '<label>Versuche<select data-lv-versuche><option value="alle">Alle Antworten</option>'
+          + '<option value="erst">Erstversuche</option><option value="wiederholung">Wiederholungen</option></select></label>')
+      + '</div><div class="lv-bericht" data-testid="lv-bericht"></div></div>';
+    var periode = details.querySelector("[data-lv-periode]"), ebene = details.querySelector("[data-lv-ebene]");
+    var versuche = details.querySelector("[data-lv-versuche]"), bericht = details.querySelector(".lv-bericht");
+    function anzeigen() {
+      bericht.innerHTML = auswertung({ art: art, kontext: kontext, lauf: r?.analyselauf, periode: periode.value, ebene: ebene?.value || "woerter", versuche: versuche?.value || "alle" });
+    }
+    details.addEventListener("toggle", function () { if (details.open && !bericht.hasChildNodes()) anzeigen(); });
+    details.addEventListener("change", anzeigen);
+    if (kontext) ziel.after(details);
+    else ziel.append(details);
+  }
+
+  // Die Engine kennt das Urteil auch dann, wenn die Rückmeldung umgezogen
+  // ist oder (in einer Prüfung) überhaupt nicht in der Ansicht erscheint.
+  var engineZeit = new WeakMap();
+  function engineAuswertung(r) {
+    var log = window.__ELTERN;
+    var index = r.i, seit = engineZeit.get(r), jetzt = log.aktiveZeit();
+    var dauer = seit ? Math.max(0, jetzt - seit.t) : 0;
+    var erfasst = r.analyseIndex ?? index;
+    if (r.exam) {
+      // Bei Prüfungen springt die Engine nach dem Bewerten direkt weiter.
+      var anfang = r.analyseIndex ?? (seit ? seit.i : index);
+      for (var i = anfang; i < r.log.length; i++) log.engineAntwort(r, r.items[i], r.log[i], dauer);
+      r.analyseIndex = index;
+    } else if (r.answered && erfasst === index && r.items[index]) {
+      log.engineAntwort(r, r.items[index], { ok: r.correct }, dauer);
+      r.analyseIndex = index + 1;
+    }
+    if (seit?.i !== index) engineZeit.set(r, { i: index, t: jetzt });
+  }
+
+  var zuvor = render;
+  render = function () {
+    var ergebnis = zuvor.apply(this, arguments);
+    var a = window.__AUFGABE?.aktiv();
+    if (a?.lauf.name === "uebung") engineAuswertung(a.o);
+    var ansicht = document.getElementById("view");
+    var statistik = ansicht?.querySelector('[data-testid="statistik"]');
+    if (statistik && !statistik.querySelector(".lv-vergleich")) {
+      einbauen(statistik, "woerter", null);
+      einbauen(statistik, "aufgaben", null);
+    }
+    var box = ansicht?.querySelectorAll(ergebnisSelektor) || [];
+    for (var el of box) {
+      if (a?.o?.analyselauf && !el.nextElementSibling?.classList.contains("lv-vergleich")) {
+        einbauen(el, a.lauf.name === "karten" ? "woerter" : "aufgaben", a.o);
+      }
+    }
+    return ergebnis;
+  };
+  window.render = render;
+  window.__LERNVERGLEICH = { zuordnen: zuordnen };
+})();
+
 /* ---------- Abschluss: erste Anzeige & Versionshinweis ---------- */
 try{if(typeof render==="function")render()}catch(e){}
 try{var hp=document.querySelector("header p");
     if(hp&&hp.innerHTML.indexOf("Mathematik")<0){hp.innerHTML=hp.innerHTML.replace(/<b>v[0-9.]+<\/b>/,"").replace(/\s·\s*$/,"")+' · Lernen · Üben · Prüfen · <b>v3.2.1</b>'}
     var fw=document.querySelector("footer .wrap");
-    if(fw&&fw.innerHTML.indexOf("1.36")<0){fw.innerHTML=fw.innerHTML.replace(/Version [0-9.]+/g,"Version 3.2.1 · Stand 01.12.2026 19:09")}}catch(e){}
+    if(fw&&fw.innerHTML.indexOf("1.36")<0){fw.innerHTML=fw.innerHTML.replace(/Version [0-9.]+/g,"Version 3.2.1 · Stand 01.12.2026 19:25")}}catch(e){}
 })();
 
 </script>
