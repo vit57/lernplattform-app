@@ -4216,6 +4216,28 @@ html[data-theme] #view .ent-strahl.lp-test-strahl .lp-opt {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+.lp-strahl-frei-svg {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.lp-strahl-regler-wrap {
+  max-width: 640px;
+  margin: 6px auto 0;
+  padding: 0 5.16%;
+}
+.lp-strahl-regler {
+  display: block;
+  width: 100%;
+  height: 36px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+.lp-strahl-hinweis {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink2);
+}
 
 /* =====================================================================
    Wochentest: Fach-Übersicht & Eltern-Fachwahl direkt beim Start
@@ -33015,36 +33037,102 @@ function testRestzeit(lauf, jetzt) {
   return Math.max(0, lauf.ende - jetzt);
 }
 
+/** Rechnet eine relative Position (0..1) auf einem freien Zahlenstrahl in den gerundeten Zahlwert um. */
+function strahlWertAusAnteil(anteil, strahl) {
+  const geklemmt = Math.max(0, Math.min(1, Number(anteil) || 0));
+  const schritt = Number(strahl.schritt) || 1;
+  const roh = strahl.von + geklemmt * (strahl.bis - strahl.von);
+  const gerundet = strahl.von + Math.round((roh - strahl.von) / schritt) * schritt;
+  return Math.max(strahl.von, Math.min(strahl.bis, gerundet));
+}
+
 function testInteraktiveAufgaben() {
-  /* Runde, schulnahe Zahlenstrahlen (immer 7 Markierungen = 6 gleiche Schritte,
-     klare Startwerte und ausdrückliche Schrittweite). */
+  /* 1. Exakt-Strich-Zahlenstrahlen: runde UND krumme/ungerade Startwerte sowie
+     wechselnde Abstände. Die Schrittweite wird NICHT verraten — das Kind
+     erschließt die Logik aus Startwert, Endwert und Anzahl der Abschnitte. */
   const zahlenDaten = [
-    // Klasse 1 (addsub1): 1er- und 2er-Schritte
-    ...[[0, 1], [4, 1], [10, 1], [12, 1], [0, 2], [2, 2], [4, 2], [6, 2], [8, 2]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.addsub1', min, schritt, c])),
-    // Klasse 2 (addsub2): 5er- und 10er-Schritte bis 100
-    ...[[0, 5], [10, 5], [20, 5], [30, 5], [50, 5], [0, 10], [20, 10], [40, 10]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.addsub2', min, schritt, c])),
-    // Klasse 3 (zr3): immer runde Startwerte (Vielfache von 50/100) mit 10er-, 20er-, 25er-, 50er- und 100er-Schritten
-    ...[[0, 100], [100, 100], [200, 100], [300, 100], [400, 100], [0, 50], [100, 50], [200, 50], [300, 50], [400, 50], [500, 50], [600, 50], [700, 50], [0, 25], [100, 25], [200, 25], [300, 25], [400, 25], [500, 25], [600, 25], [700, 25], [800, 25], [100, 20], [200, 20], [400, 20], [600, 20], [100, 10], [300, 10], [500, 10], [800, 10]].map(([min, schritt], i) => ['mathe.zr3', min, schritt, 1 + (i % 5)]),
-    // Klasse 4 (zr4): runde Tausender-Skalen
-    ...[[0, 1000], [10000, 1000], [20000, 2000], [50000, 5000], [10000, 2500], [20000, 2500], [30000, 2500], [40000, 5000]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.zr4', min, schritt, c])),
-    // Klasse 5 (zahlen5): große runde Skalen
-    ...[[0, 10000], [100000, 5000], [200000, 10000], [500000, 25000]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.zahlen5', min, schritt, c])),
+    // Klasse 1 (addsub1): auch ungerade Startwerte (3, 5, 7, 11)
+    ...[[0, 1], [3, 1], [7, 1], [11, 1], [0, 2], [3, 2], [5, 2], [7, 2], [11, 2]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.addsub1', min, schritt, c])),
+    // Klasse 2 (addsub2): gemischte 4er-, 5er- und 10er-Skalen mit krummen Startwerten
+    ...[[15, 5], [25, 5], [35, 5], [13, 4], [27, 4], [15, 10], [23, 10], [37, 5]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.addsub2', min, schritt, c])),
+    // Klasse 3 (zr3): anspruchsvolle Skalen (auch ungerade Starts wie 115, 125, 175, 235, 315, 345, 625, 715)
+    ...[
+      [125, 25], [175, 25], [235, 25], [315, 25], [625, 25], [715, 25],
+      [115, 10], [245, 10], [345, 10], [535, 10],
+      [130, 20], [270, 20], [430, 30], [210, 30], [140, 40], [520, 40],
+      [150, 50], [250, 50], [350, 50], [550, 50],
+      [120, 100], [250, 100], [340, 100], [0, 50], [100, 25], [200, 50],
+    ].map(([min, schritt], i) => ['mathe.zr3', min, schritt, 1 + (i % 5)]),
+    // Klasse 4 (zr4): gemischte Tausender-Skalen
+    ...[[12500, 2500], [27500, 2500], [13000, 2000], [31000, 3000], [15000, 5000], [40000, 5000]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.zr4', min, schritt, c])),
+    // Klasse 5 (zahlen5): große Skalen
+    ...[[125000, 25000], [115000, 10000], [230000, 30000], [500000, 25000]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.zahlen5', min, schritt, c])),
   ];
   const zahlen = zahlenDaten.map(([skill, min, schritt, c], i) => {
     const o = Array.from({ length: 7 }, (_, j) => String(min + j * schritt));
     const ziel = o[c];
+    const spanne = schritt * 6;
     return {
       id: 'test-strahl-' + skill + '-' + i,
       skill,
       t: 'mc',
       interaktiv: 'zahlenstrahl',
-      schritt,
       c,
       o,
-      anspruch: 2,
-      anweisung: 'Tippe den passenden Strich auf dem Zahlenstrahl an. Jeder Schritt zählt ' + schritt + '.',
+      anspruch: 3,
+      anweisung: 'Überlege zuerst, wie groß ein Abstand zwischen zwei Strichen ist, und tippe den passenden Strich an.',
       q: 'Wo liegt ' + ziel + ' auf dem Zahlenstrahl von ' + o[0] + ' bis ' + o.at(-1) + '?',
-      why: 'Jeder Strich geht um ' + schritt + ' weiter. Zähle ' + c + (c === 1 ? ' Schritt' : ' Schritte') + ' von ' + o[0] + ' nach rechts: ' + o[0] + ' + ' + (c * schritt) + ' = ' + ziel + '.',
+      why: 'Von ' + o[0] + ' bis ' + o.at(-1) + ' sind es ' + spanne + ' in 6 gleichen Abschnitten — jeder Schritt zählt also ' + schritt + '. Zähle ' + c + (c === 1 ? ' Schritt' : ' Schritte') + ' nach rechts: ' + o[0] + ' + ' + (c * schritt) + ' = ' + ziel + '.',
+    };
+  });
+
+  /* 2. Freie Zahlenstrahlen für krumme Zwischenzahlen (z. B. 57 auf 30 bis 70):
+     Das Kind erschließt die Einteilung aus Start, Ende und unbeschrifteten
+     Hilfsstrichen und platziert die Nadel stufenlos an der gesuchten Stelle. */
+  /** @type {[string, number, number, number, number, number, number, number][]} */
+  const freieDaten = [
+    // [skill, von, bis, gross, mittel, schritt, ziel, tol]
+    ['mathe.addsub2', 30, 70, 10, 5, 1, 57, 2],
+    ['mathe.addsub2', 20, 60, 10, 5, 1, 43, 2],
+    ['mathe.addsub2', 50, 100, 10, 5, 1, 84, 2],
+    ['mathe.addsub2', 15, 55, 10, 5, 1, 38, 2],
+    ['mathe.addsub2', 45, 85, 10, 5, 1, 67, 2],
+    ['mathe.addsub2', 60, 100, 10, 5, 1, 79, 2],
+    ['mathe.zr3', 30, 70, 10, 5, 1, 57, 2],
+    ['mathe.zr3', 200, 300, 20, 10, 1, 238, 4],
+    ['mathe.zr3', 400, 500, 20, 10, 1, 463, 4],
+    ['mathe.zr3', 700, 800, 20, 10, 1, 784, 4],
+    ['mathe.zr3', 150, 200, 10, 5, 1, 183, 2],
+    ['mathe.zr3', 300, 350, 10, 5, 1, 327, 2],
+    ['mathe.zr3', 470, 550, 20, 10, 1, 518, 3],
+    ['mathe.zr3', 820, 900, 20, 10, 1, 864, 3],
+    ['mathe.zr3', 110, 190, 20, 10, 1, 147, 3],
+    ['mathe.zr3', 250, 350, 25, 0, 1, 291, 4],
+    ['mathe.zr3', 600, 750, 50, 25, 1, 675, 6],
+    ['mathe.zr3', 320, 440, 30, 15, 1, 385, 5],
+    ['mathe.zr3', 900, 980, 20, 10, 1, 936, 3],
+    ['mathe.zr4', 2000, 3000, 200, 100, 10, 2380, 40],
+    ['mathe.zr4', 15000, 20000, 1000, 500, 50, 17300, 200],
+    ['mathe.zr4', 60000, 70000, 2000, 1000, 100, 64200, 400],
+    ['mathe.zahlen5', 100000, 200000, 20000, 10000, 1000, 137000, 4000],
+    ['mathe.zahlen5', 400000, 500000, 20000, 10000, 1000, 468000, 4000],
+  ];
+  const freie = freieDaten.map(([skill, von, bis, gross, mittel, schritt, ziel, tol], i) => {
+    const abschnitte = Math.round((bis - von) / gross);
+    const unterer = von + Math.floor((ziel - von) / gross) * gross;
+    const oberer = unterer + gross;
+    return {
+      id: 'test-strahl-frei-' + skill + '-' + i,
+      skill,
+      t: 'num',
+      interaktiv: 'zahlenstrahl-frei',
+      strahl: { von, bis, gross, mittel, schritt },
+      a: ziel,
+      tol,
+      anspruch: 3,
+      anweisung: 'Tippe direkt auf den Zahlenstrahl oder schiebe den Regler an die passende Stelle.',
+      q: 'Zeige ' + ziel + ' auf dem Zahlenstrahl von ' + von + ' bis ' + bis + '.',
+      why: 'Von ' + von + ' bis ' + bis + ' sind es ' + abschnitte + ' große Abschnitte (je ' + gross + '). Die Zahl ' + ziel + ' liegt zwischen ' + unterer + ' und ' + oberer + '.',
     };
   });
   const wortfolgen = [
@@ -33072,7 +33160,7 @@ function testInteraktiveAufgaben() {
       why: 'Richtige Reihenfolge: ' + namen.join(' → ') + '.',
     };
   }));
-  return zahlen.concat(folgen);
+  return zahlen.concat(freie, folgen);
 }
 
 
@@ -33798,6 +33886,36 @@ function testInteraktiveAufgaben() {
     return false;
   }
 
+  function strahlFreiHtml(q, l, fertig) {
+    var st = q.strahl, padL = 32, padR = 32, breite = 620, nutz = breite - padL - padR, y = 64;
+    var spanne = st.bis - st.von, px = function (v) { return +(padL + ((v - st.von) / spanne) * nutz).toFixed(1); };
+    var gesetzt = l.eingabe !== "" && l.eingabe != null && !isNaN(Number(l.eingabe));
+    var wert = gesetzt ? Number(l.eingabe) : Math.round((st.von + st.bis) / 2);
+    var teile = '<line x1="' + (padL - 8) + '" y1="' + y + '" x2="' + (breite - padR + 14) + '" y2="' + y + '" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
+      + '<polygon points="' + (breite - padR + 20) + ',' + y + ' ' + (breite - padR + 10) + ',' + (y - 5.5) + ' ' + (breite - padR + 10) + ',' + (y + 5.5) + '" fill="currentColor"/>';
+    var klein = st.mittel > 0 ? st.mittel : st.gross;
+    var schritte = Math.round(spanne / klein);
+    for (var k = 0; k <= schritte; k++) {
+      var v = st.von + k * klein, x = px(v);
+      var rand = k === 0 || k === schritte;
+      var istGross = (v - st.von) % st.gross === 0;
+      var hO = rand ? 12 : istGross ? 10 : 6;
+      var hU = rand ? 12 : istGross ? 10 : 6;
+      teile += '<line x1="' + x + '" y1="' + (y - hO) + '" x2="' + x + '" y2="' + (y + hU) + '" stroke="currentColor" stroke-width="' + (rand ? 2.6 : istGross ? 2.1 : 1.4) + '"/>';
+      if (rand) teile += '<text x="' + x + '" y="' + (y + 28) + '" text-anchor="middle" class="ma-strahl-txt">' + h(v) + '</text>';
+    }
+    var fx = px(wert);
+    teile += '<g data-lp-strahl-pin' + (gesetzt ? '' : ' style="display:none"') + '>'
+      + '<line x1="' + fx + '" y1="' + y + '" x2="' + fx + '" y2="14" class="ma-fahne-stiel" stroke-width="2.8"/>'
+      + '<rect x="' + +(fx - 15).toFixed(1) + '" y="10" width="30" height="22" rx="6" class="ma-fahne-box"/>'
+      + '<text x="' + fx + '" y="26" text-anchor="middle" class="ma-fahne-txt">?</text>'
+      + '<circle cx="' + fx + '" cy="' + y + '" r="5" class="ma-fahne-punkt"/></g>';
+    return '<div class="lp-strahl-box" data-testid="lp-strahl-frei">'
+      + '<div class="lp-strahl-meta"><span>Finde die Einteilung selbst heraus</span><span>' + h(st.von) + ' bis ' + h(st.bis) + '</span></div>'
+      + '<svg class="ma-strahl lp-strahl-frei-svg" data-lp-strahl-svg viewBox="0 0 ' + breite + ' 104" role="img" aria-label="Zahlenstrahl von ' + h(st.von) + ' bis ' + h(st.bis) + '">' + teile + '</svg>'
+      + '<div class="lp-strahl-regler-wrap"><input type="range" class="lp-strahl-regler" data-lp-strahl-regler aria-label="Position auf dem Zahlenstrahl" min="' + st.von + '" max="' + st.bis + '" step="' + (st.schritt || 1) + '" value="' + wert + '"' + (fertig ? " disabled" : "") + '></div>'
+      + '<p class="lp-strahl-hinweis" data-lp-strahl-status>' + (gesetzt ? 'Markierung gesetzt — du kannst sie noch verschieben.' : 'Tippe auf den Zahlenstrahl oder schiebe den Regler.') + '</p></div>';
+  }
   function frageHtml(l) {
     var q = l.liste[l.i], fertig = !!l.fb, s = "";
     if (q && (q.quelle === "uebungswelt" || q.quelle === "aufgabenwelt")) s += '<div class="lp-quelle" data-testid="lp-quelle">🧩 Aus der Aufgabenwelt · ' + h(uwFormatName(q.format)) + "</div>";   /* M35/M38 */
@@ -33830,9 +33948,8 @@ function testInteraktiveAufgaben() {
       var strahl = q.interaktiv === "zahlenstrahl", folge = q.t === "folge";
       if (q.t === "multi") s += '<p class="fs-text">Mehrere Antworten können richtig sein — wähle alle passenden aus.</p>';
       if (strahl) {
-        var schrittweite = q.schritt || (q.o.length > 1 ? Math.abs(Number(q.o[1]) - Number(q.o[0])) : 0);
         s += '<div class="lp-strahl-box">'
-          + (schrittweite ? '<div class="lp-strahl-meta"><span>Schrittweite: <b>+' + h(schrittweite) + '</b></span><span>' + h(q.o[0]) + ' bis ' + h(q.o[q.o.length - 1]) + '</span></div>' : '')
+          + '<div class="lp-strahl-meta"><span>Finde die Einteilung selbst heraus</span><span>' + h(q.o[0]) + ' bis ' + h(q.o[q.o.length - 1]) + '</span></div>'
           + '<div class="ent-strahl lp-test-strahl" role="group" aria-label="Zahlenstrahl">';
       }
       if (folge) s += '<p class="fs-text">Tippe die Einträge in der richtigen Reihenfolge an. Tippe erneut, um einen Eintrag zu lösen.</p>';
@@ -33856,6 +33973,10 @@ function testInteraktiveAufgaben() {
       if (strahl) s += '</div></div>';
       if (folge) s += '<p class="lp-folge-stand" data-lp-folge-stand aria-live="polite">' + h(l.auswahl.map(function (i) { return q.o[i]; }).join(" → ")) + '</p>';
       if (!fertig) s += '<div class="lp-knoepfe"><button class="btn btn-primary" data-lp="pruefen"' + (l.auswahl.length && (!folge || l.auswahl.length === q.o.length) ? "" : " disabled") + ">" + window.__SYMBOL(l.pruefung ? "weiter" : "check") + (l.pruefung ? " Antwort abgeben" : " Prüfen") + "</button></div>";
+    } else if (q.interaktiv === "zahlenstrahl-frei" && q.strahl) {
+      var gesetztFrei = l.eingabe !== "" && l.eingabe != null && !isNaN(Number(l.eingabe));
+      s += strahlFreiHtml(q, l, fertig)
+        + (fertig ? "" : '<div class="lp-knoepfe"><button class="btn btn-primary" data-lp="pruefen"' + (gesetztFrei ? "" : " disabled") + '>' + window.__SYMBOL(l.pruefung ? "weiter" : "check") + (l.pruefung ? " Antwort abgeben" : " Prüfen") + "</button></div>");
     } else {
       s += '<input class="lp-ein" data-lp-ein="1" aria-label="Deine Antwort" autocomplete="off"' + (q.t === "num" ? ' inputmode="decimal"' : "")
         + (fertig ? " disabled" : "") + ' value="' + h(l.eingabe || "") + '">'
@@ -34543,6 +34664,10 @@ function testInteraktiveAufgaben() {
         if (!l.auswahl.length || (q2.t === "folge" && l.auswahl.length !== q2.o.length)) return;
         return antwortGeben(l, q2.t === "mc" ? l.auswahl[0] : l.auswahl, l.art === "diagnose" || l.art === "klausur");
       }
+      if (q2.interaktiv === "zahlenstrahl-frei") {
+        if (l.eingabe === "" || l.eingabe == null) return;
+        return antwortGeben(l, String(l.eingabe), l.art === "diagnose" || l.art === "klausur");
+      }
       var feld = document.querySelector("#view [data-lp-ein]");
       l.eingabe = feld ? feld.value : "";
       if (!l.eingabe.trim()) return;
@@ -34570,8 +34695,46 @@ function testInteraktiveAufgaben() {
     }
   }, true);
 
+  function strahlFreiSetzen(box, l, q, wert) {
+    l.eingabe = String(wert);
+    var st = q.strahl, padL = 32, nutz = 620 - 64;
+    var fx = +(padL + ((wert - st.von) / (st.bis - st.von)) * nutz).toFixed(1);
+    var pin = box && box.querySelector("[data-lp-strahl-pin]");
+    if (pin) {
+      pin.style.display = "";
+      var linie = pin.querySelector("line"), rect = pin.querySelector("rect"), txt = pin.querySelector("text"), kreis = pin.querySelector("circle");
+      if (linie) { linie.setAttribute("x1", fx); linie.setAttribute("x2", fx); }
+      if (rect) rect.setAttribute("x", +(fx - 15).toFixed(1));
+      if (txt) txt.setAttribute("x", fx);
+      if (kreis) kreis.setAttribute("cx", fx);
+    }
+    var regler = box && box.querySelector("[data-lp-strahl-regler]");
+    if (regler && regler.value !== String(wert)) regler.value = String(wert);
+    var hinweis = box && box.querySelector("[data-lp-strahl-status]");
+    if (hinweis) hinweis.textContent = "Markierung gesetzt — du kannst sie noch verschieben.";
+    var knopf = box && box.querySelector('[data-lp="pruefen"]');
+    if (knopf) knopf.disabled = false;
+  }
+  document.addEventListener("click", function (e) {
+    if (!kstate || kstate.tab !== "lernpfad" || !kstate.lp || kstate.lp.fb) return;
+    var svg = e.target && e.target.closest ? e.target.closest("[data-lp-strahl-svg]") : null;
+    if (!svg) return;
+    var l = kstate.lp, q = (l.art === "diagnose" || l.art === "klausur") ? l.liste[l.i].q : l.liste[l.i];
+    if (!q || q.interaktiv !== "zahlenstrahl-frei" || !q.strahl) return;
+    var r = svg.getBoundingClientRect();
+    if (!(r.width > 0)) return;
+    var skala = r.width / 620, links = r.left + 32 * skala, breite = (620 - 64) * skala;
+    var wert = strahlWertAusAnteil((e.clientX - links) / breite, q.strahl);
+    strahlFreiSetzen(svg.closest(".lp-box"), l, q, wert);
+  }, true);
   document.addEventListener("input", function (e) {
     if (kstate.tab === "lernpfad" && kstate.lp && e.target.matches?.("[data-lp-ein]")) kstate.lp.eingabe = e.target.value;
+    if (kstate.tab === "lernpfad" && kstate.lp && !kstate.lp.fb && e.target.matches?.("[data-lp-strahl-regler]")) {
+      var l = kstate.lp, q = (l.art === "diagnose" || l.art === "klausur") ? l.liste[l.i].q : l.liste[l.i];
+      if (q && q.interaktiv === "zahlenstrahl-frei" && q.strahl) {
+        strahlFreiSetzen(e.target.closest(".lp-box"), l, q, Number(e.target.value));
+      }
+    }
   }, true);
   document.addEventListener("change", function (e) {
     if (!kstate || kstate.tab !== "lernpfad" || !kstate.lp || kstate.lp.fb) return;
@@ -44927,36 +45090,102 @@ function testRestzeit(lauf, jetzt) {
   return Math.max(0, lauf.ende - jetzt);
 }
 
+/** Rechnet eine relative Position (0..1) auf einem freien Zahlenstrahl in den gerundeten Zahlwert um. */
+function strahlWertAusAnteil(anteil, strahl) {
+  const geklemmt = Math.max(0, Math.min(1, Number(anteil) || 0));
+  const schritt = Number(strahl.schritt) || 1;
+  const roh = strahl.von + geklemmt * (strahl.bis - strahl.von);
+  const gerundet = strahl.von + Math.round((roh - strahl.von) / schritt) * schritt;
+  return Math.max(strahl.von, Math.min(strahl.bis, gerundet));
+}
+
 function testInteraktiveAufgaben() {
-  /* Runde, schulnahe Zahlenstrahlen (immer 7 Markierungen = 6 gleiche Schritte,
-     klare Startwerte und ausdrückliche Schrittweite). */
+  /* 1. Exakt-Strich-Zahlenstrahlen: runde UND krumme/ungerade Startwerte sowie
+     wechselnde Abstände. Die Schrittweite wird NICHT verraten — das Kind
+     erschließt die Logik aus Startwert, Endwert und Anzahl der Abschnitte. */
   const zahlenDaten = [
-    // Klasse 1 (addsub1): 1er- und 2er-Schritte
-    ...[[0, 1], [4, 1], [10, 1], [12, 1], [0, 2], [2, 2], [4, 2], [6, 2], [8, 2]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.addsub1', min, schritt, c])),
-    // Klasse 2 (addsub2): 5er- und 10er-Schritte bis 100
-    ...[[0, 5], [10, 5], [20, 5], [30, 5], [50, 5], [0, 10], [20, 10], [40, 10]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.addsub2', min, schritt, c])),
-    // Klasse 3 (zr3): immer runde Startwerte (Vielfache von 50/100) mit 10er-, 20er-, 25er-, 50er- und 100er-Schritten
-    ...[[0, 100], [100, 100], [200, 100], [300, 100], [400, 100], [0, 50], [100, 50], [200, 50], [300, 50], [400, 50], [500, 50], [600, 50], [700, 50], [0, 25], [100, 25], [200, 25], [300, 25], [400, 25], [500, 25], [600, 25], [700, 25], [800, 25], [100, 20], [200, 20], [400, 20], [600, 20], [100, 10], [300, 10], [500, 10], [800, 10]].map(([min, schritt], i) => ['mathe.zr3', min, schritt, 1 + (i % 5)]),
-    // Klasse 4 (zr4): runde Tausender-Skalen
-    ...[[0, 1000], [10000, 1000], [20000, 2000], [50000, 5000], [10000, 2500], [20000, 2500], [30000, 2500], [40000, 5000]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.zr4', min, schritt, c])),
-    // Klasse 5 (zahlen5): große runde Skalen
-    ...[[0, 10000], [100000, 5000], [200000, 10000], [500000, 25000]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.zahlen5', min, schritt, c])),
+    // Klasse 1 (addsub1): auch ungerade Startwerte (3, 5, 7, 11)
+    ...[[0, 1], [3, 1], [7, 1], [11, 1], [0, 2], [3, 2], [5, 2], [7, 2], [11, 2]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.addsub1', min, schritt, c])),
+    // Klasse 2 (addsub2): gemischte 4er-, 5er- und 10er-Skalen mit krummen Startwerten
+    ...[[15, 5], [25, 5], [35, 5], [13, 4], [27, 4], [15, 10], [23, 10], [37, 5]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.addsub2', min, schritt, c])),
+    // Klasse 3 (zr3): anspruchsvolle Skalen (auch ungerade Starts wie 115, 125, 175, 235, 315, 345, 625, 715)
+    ...[
+      [125, 25], [175, 25], [235, 25], [315, 25], [625, 25], [715, 25],
+      [115, 10], [245, 10], [345, 10], [535, 10],
+      [130, 20], [270, 20], [430, 30], [210, 30], [140, 40], [520, 40],
+      [150, 50], [250, 50], [350, 50], [550, 50],
+      [120, 100], [250, 100], [340, 100], [0, 50], [100, 25], [200, 50],
+    ].map(([min, schritt], i) => ['mathe.zr3', min, schritt, 1 + (i % 5)]),
+    // Klasse 4 (zr4): gemischte Tausender-Skalen
+    ...[[12500, 2500], [27500, 2500], [13000, 2000], [31000, 3000], [15000, 5000], [40000, 5000]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.zr4', min, schritt, c])),
+    // Klasse 5 (zahlen5): große Skalen
+    ...[[125000, 25000], [115000, 10000], [230000, 30000], [500000, 25000]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.zahlen5', min, schritt, c])),
   ];
   const zahlen = zahlenDaten.map(([skill, min, schritt, c], i) => {
     const o = Array.from({ length: 7 }, (_, j) => String(min + j * schritt));
     const ziel = o[c];
+    const spanne = schritt * 6;
     return {
       id: 'test-strahl-' + skill + '-' + i,
       skill,
       t: 'mc',
       interaktiv: 'zahlenstrahl',
-      schritt,
       c,
       o,
-      anspruch: 2,
-      anweisung: 'Tippe den passenden Strich auf dem Zahlenstrahl an. Jeder Schritt zählt ' + schritt + '.',
+      anspruch: 3,
+      anweisung: 'Überlege zuerst, wie groß ein Abstand zwischen zwei Strichen ist, und tippe den passenden Strich an.',
       q: 'Wo liegt ' + ziel + ' auf dem Zahlenstrahl von ' + o[0] + ' bis ' + o.at(-1) + '?',
-      why: 'Jeder Strich geht um ' + schritt + ' weiter. Zähle ' + c + (c === 1 ? ' Schritt' : ' Schritte') + ' von ' + o[0] + ' nach rechts: ' + o[0] + ' + ' + (c * schritt) + ' = ' + ziel + '.',
+      why: 'Von ' + o[0] + ' bis ' + o.at(-1) + ' sind es ' + spanne + ' in 6 gleichen Abschnitten — jeder Schritt zählt also ' + schritt + '. Zähle ' + c + (c === 1 ? ' Schritt' : ' Schritte') + ' nach rechts: ' + o[0] + ' + ' + (c * schritt) + ' = ' + ziel + '.',
+    };
+  });
+
+  /* 2. Freie Zahlenstrahlen für krumme Zwischenzahlen (z. B. 57 auf 30 bis 70):
+     Das Kind erschließt die Einteilung aus Start, Ende und unbeschrifteten
+     Hilfsstrichen und platziert die Nadel stufenlos an der gesuchten Stelle. */
+  /** @type {[string, number, number, number, number, number, number, number][]} */
+  const freieDaten = [
+    // [skill, von, bis, gross, mittel, schritt, ziel, tol]
+    ['mathe.addsub2', 30, 70, 10, 5, 1, 57, 2],
+    ['mathe.addsub2', 20, 60, 10, 5, 1, 43, 2],
+    ['mathe.addsub2', 50, 100, 10, 5, 1, 84, 2],
+    ['mathe.addsub2', 15, 55, 10, 5, 1, 38, 2],
+    ['mathe.addsub2', 45, 85, 10, 5, 1, 67, 2],
+    ['mathe.addsub2', 60, 100, 10, 5, 1, 79, 2],
+    ['mathe.zr3', 30, 70, 10, 5, 1, 57, 2],
+    ['mathe.zr3', 200, 300, 20, 10, 1, 238, 4],
+    ['mathe.zr3', 400, 500, 20, 10, 1, 463, 4],
+    ['mathe.zr3', 700, 800, 20, 10, 1, 784, 4],
+    ['mathe.zr3', 150, 200, 10, 5, 1, 183, 2],
+    ['mathe.zr3', 300, 350, 10, 5, 1, 327, 2],
+    ['mathe.zr3', 470, 550, 20, 10, 1, 518, 3],
+    ['mathe.zr3', 820, 900, 20, 10, 1, 864, 3],
+    ['mathe.zr3', 110, 190, 20, 10, 1, 147, 3],
+    ['mathe.zr3', 250, 350, 25, 0, 1, 291, 4],
+    ['mathe.zr3', 600, 750, 50, 25, 1, 675, 6],
+    ['mathe.zr3', 320, 440, 30, 15, 1, 385, 5],
+    ['mathe.zr3', 900, 980, 20, 10, 1, 936, 3],
+    ['mathe.zr4', 2000, 3000, 200, 100, 10, 2380, 40],
+    ['mathe.zr4', 15000, 20000, 1000, 500, 50, 17300, 200],
+    ['mathe.zr4', 60000, 70000, 2000, 1000, 100, 64200, 400],
+    ['mathe.zahlen5', 100000, 200000, 20000, 10000, 1000, 137000, 4000],
+    ['mathe.zahlen5', 400000, 500000, 20000, 10000, 1000, 468000, 4000],
+  ];
+  const freie = freieDaten.map(([skill, von, bis, gross, mittel, schritt, ziel, tol], i) => {
+    const abschnitte = Math.round((bis - von) / gross);
+    const unterer = von + Math.floor((ziel - von) / gross) * gross;
+    const oberer = unterer + gross;
+    return {
+      id: 'test-strahl-frei-' + skill + '-' + i,
+      skill,
+      t: 'num',
+      interaktiv: 'zahlenstrahl-frei',
+      strahl: { von, bis, gross, mittel, schritt },
+      a: ziel,
+      tol,
+      anspruch: 3,
+      anweisung: 'Tippe direkt auf den Zahlenstrahl oder schiebe den Regler an die passende Stelle.',
+      q: 'Zeige ' + ziel + ' auf dem Zahlenstrahl von ' + von + ' bis ' + bis + '.',
+      why: 'Von ' + von + ' bis ' + bis + ' sind es ' + abschnitte + ' große Abschnitte (je ' + gross + '). Die Zahl ' + ziel + ' liegt zwischen ' + unterer + ' und ' + oberer + '.',
     };
   });
   const wortfolgen = [
@@ -44984,7 +45213,7 @@ function testInteraktiveAufgaben() {
       why: 'Richtige Reihenfolge: ' + namen.join(' → ') + '.',
     };
   }));
-  return zahlen.concat(folgen);
+  return zahlen.concat(freie, folgen);
 }
 
 
@@ -56412,7 +56641,7 @@ try{if(typeof render==="function")render()}catch(e){}
 try{var hp=document.querySelector("header p");
     if(hp&&hp.innerHTML.indexOf("Mathematik")<0){hp.innerHTML=hp.innerHTML.replace(/<b>v[0-9.]+<\/b>/,"").replace(/\s·\s*$/,"")+' · Lernen · Üben · Prüfen · <b>v3.3.0</b>'}
     var fw=document.querySelector("footer .wrap");
-    if(fw&&fw.innerHTML.indexOf("1.36")<0){fw.innerHTML=fw.innerHTML.replace(/Version [0-9.]+/g,"Version 3.3.0 · Stand 11.12.2026 18:15")}}catch(e){}
+    if(fw&&fw.innerHTML.indexOf("1.36")<0){fw.innerHTML=fw.innerHTML.replace(/Version [0-9.]+/g,"Version 3.3.0 · Stand 11.12.2026 18:31")}}catch(e){}
 })();
 
 </script>

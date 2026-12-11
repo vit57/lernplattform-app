@@ -11,7 +11,7 @@
 
    Symbole und Manifest ändern sich selten und kommen aus dem Speicher.
    Der Cache-Name wird beim Bauen gesetzt; ein neuer räumt den alten weg. */
-const CACHE = "lernplattform-v3.3.0-20261211-1815";
+const CACHE = "lernplattform-v3.3.0-20261211-1831";
 const ICON_VERSION = "f95b813c3124";
 const DATEIEN = [
   "index.html",
