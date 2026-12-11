@@ -3831,6 +3831,504 @@ html[data-theme] body .m137-sel button.m139close:hover {
   fill: var(--brand);
 }
 
+/* =====================================================================
+   Auswertung (Klausuren, Wochentest, Nachweis) — ordentlich & übersichtlich
+   ===================================================================== */
+.kl-bereich-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--ink2);
+  background: color-mix(in srgb, var(--brand) 12%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--brand) 26%, var(--line));
+}
+.kl-bereich-pill strong {
+  color: var(--ink);
+  font-weight: 750;
+}
+.kl-zahlen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kl-zahlen-haupt {
+  font-size: 20px;
+  color: var(--ink);
+}
+.kl-zahlen-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kl-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink2);
+  background: var(--paper2);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.kl-auswertung-karte {
+  max-width: 720px;
+  margin: 0 0 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.kl-sektion-titel {
+  margin: 0 0 12px !important;
+}
+.kl-auswertung-karte .kl-stationen {
+  max-width: none;
+  margin: 0;
+  gap: 0;
+}
+.kl-auswertung-karte .kl-stationen li {
+  padding: 9px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  grid-template-columns: minmax(0, 1fr) auto minmax(96px, 130px);
+}
+.kl-auswertung-karte .kl-stationen li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.kl-auswertung-karte .kl-wert {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--paper2);
+}
+.kl-auswertung-karte .kl-wert.gut { color: var(--good, #15803d); }
+.kl-auswertung-karte .kl-wert.mittel { color: #b45309; }
+.kl-auswertung-karte .kl-wert.schwach { color: var(--bad, #dc2626); }
+
+.kl-top-box {
+  max-width: 720px;
+  background: var(--good-soft) !important;
+  font-weight: 650;
+}
+
+/* Nacharbeiten-Bereich */
+.kl-nach {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px !important;
+}
+.kl-nach-kopf {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.kl-nach-titel {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.kl-nach-sub {
+  font-size: 13.5px;
+  color: var(--ink2);
+}
+.kl-nach-liste {
+  display: grid;
+  gap: 8px;
+}
+html[data-theme] #view .kl-nach .kl-nach-knopf,
+.kl-nach .kl-nach-knopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 11px 14px;
+  text-align: left;
+  border-radius: 12px;
+  background: var(--paper2);
+  border: 1px solid var(--line);
+}
+.kl-nach-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+.kl-nach-aktion {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+/* Fehler-Ansicht als saubere Karten */
+.kl-fehler {
+  max-width: 720px;
+  margin: 0 0 18px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.kl-fehler > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  font-weight: 750;
+  list-style: none;
+}
+.kl-fehler > summary::-webkit-details-marker {
+  display: none;
+}
+.kl-fehler-sum-titel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15.5px;
+}
+.kl-fehler-sum-hint {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.kl-fehler[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+.kl-fehler[open] .kl-fehler-sum-hint {
+  display: none;
+}
+.kl-fehler-liste {
+  list-style: none;
+  margin: 0;
+  padding: 14px 16px 16px;
+  display: grid;
+  gap: 12px;
+}
+.kl-fehler-karte {
+  margin: 0 !important;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--paper2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kl-fehler-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.kl-fehler-nr {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--bad, #dc2626);
+  background: color-mix(in srgb, var(--bad, #dc2626) 14%, transparent);
+}
+.kl-fehler-thema {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink2);
+}
+.kl-fehler-hinweis {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.4;
+}
+.kl-fehler-frage {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.kl-fehler-vergleich {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+.kl-fehler-karte .kl-dein,
+.kl-fehler-karte .kl-richtig {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.kl-fehler-karte .kl-dein {
+  background: color-mix(in srgb, var(--bad, #dc2626) 12%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--bad, #dc2626) 30%, transparent);
+  color: var(--ink);
+}
+.kl-fehler-karte .kl-dein strong {
+  color: var(--bad, #ef4444);
+}
+.kl-fehler-karte .kl-richtig {
+  background: color-mix(in srgb, var(--good, #16a34a) 12%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--good, #16a34a) 32%, transparent);
+  color: var(--ink);
+}
+.kl-fehler-karte .kl-richtig b {
+  color: var(--good, #22c55e);
+}
+.kl-v-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink2);
+}
+.kl-fehler-karte .kl-why {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  border-left: 3px solid var(--brand);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+
+/* =====================================================================
+   Verbesserter interaktiver Zahlenstrahl im Wochentest
+   ===================================================================== */
+.lp-strahl-box {
+  margin: 14px 0 16px;
+  padding: 14px 16px 12px;
+  border-radius: 16px;
+  background: var(--paper2);
+  border: 1px solid var(--line);
+}
+.lp-strahl-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.lp-strahl-meta b {
+  color: var(--brand);
+}
+.ent-strahl.lp-test-strahl {
+  position: relative;
+  grid-template-columns: repeat(7, minmax(46px, 1fr));
+  padding: 6px 14px 4px 6px;
+  overflow-x: auto;
+}
+.ent-strahl.lp-test-strahl::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 39px;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 11px solid var(--ink2);
+  pointer-events: none;
+}
+html[data-theme] #view .ent-strahl.lp-test-strahl .lp-opt {
+  display: grid;
+  grid-template-rows: 22px 24px 22px;
+  justify-items: center;
+  align-items: center;
+  min-height: 70px;
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+.ent-strahl.lp-test-strahl .lp-opt::before {
+  inset: 33px 0 auto;
+  height: 3px;
+  background: var(--ink2);
+}
+.ent-strahl.lp-test-strahl .lp-opt:first-child::before {
+  left: 50%;
+}
+.ent-strahl.lp-test-strahl .lp-opt:last-child::before {
+  right: 8px;
+}
+.ent-strahl.lp-test-strahl .ent-strich {
+  width: 2.5px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--ink2);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.ent-strahl.lp-test-strahl .lp-opt.ist-rand .ent-strich {
+  width: 3px;
+  height: 22px;
+  background: var(--ink);
+}
+.ent-strahl.lp-test-strahl .lp-opt.ist-mitte .ent-strich {
+  width: 2.5px;
+  height: 19px;
+}
+.ent-strahl-pin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: transparent;
+  border: 2px solid transparent;
+  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+.ent-strahl.lp-test-strahl .lp-opt:hover:not([disabled]) .ent-strahl-pin {
+  border-color: color-mix(in srgb, var(--brand) 60%, transparent);
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
+}
+.ent-strahl.lp-test-strahl .lp-opt[aria-pressed="true"] .ent-strahl-pin {
+  background: var(--brand);
+  border-color: var(--auf-brand, #fff);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--brand) 28%, transparent);
+  transform: scale(1.12);
+}
+.ent-strahl.lp-test-strahl .lp-opt[aria-pressed="true"] .ent-strich {
+  width: 4px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--brand);
+}
+.ent-strahl-zahl {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   Wochentest: Fach-Übersicht & Eltern-Fachwahl direkt beim Start
+   ===================================================================== */
+.wo-test-faecher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.wo-fach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--brand) 10%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--brand) 24%, var(--line));
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.wo-fachwahl-bar {
+  margin: 0 0 14px;
+}
+.wo-fachwahl {
+  max-width: 720px;
+  margin: 0 0 16px;
+}
+.wo-fachwahl-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.wo-fachwahl-kopf h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.wo-fachwahl-gitter {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.wo-fachwahl-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--paper2);
+  border: 1px solid var(--line);
+}
+.wo-fachwahl-zeile span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.wo-fachwahl-zeile small {
+  font-size: 12px;
+  color: var(--ink2);
+}
+.wo-fachwahl-zeile input {
+  width: 72px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+}
+.wo-fachwahl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.wo-fachwahl-meta label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+}
+.wo-fachwahl-meta input {
+  width: 76px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper2);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+}
+.wo-fachwahl-summe {
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.wo-fachwahl-summe b {
+  color: var(--brand);
+}
+
+
 </style>
 <script>
 /* Läuft im <head>, vor der ganzen App: Änderungsstempel für den
@@ -32518,28 +33016,61 @@ function testRestzeit(lauf, jetzt) {
 }
 
 function testInteraktiveAufgaben() {
-  const skalen = [
-    ['mathe.addsub1', 0, 1, 16], ['mathe.addsub2', 10, 5, 14], ['mathe.zr3', 100, 25, 30],
-    ['mathe.zr4', 10000, 2500, 24], ['mathe.zahlen5', 100000, 5000, 16],
+  /* Runde, schulnahe Zahlenstrahlen (immer 7 Markierungen = 6 gleiche Schritte,
+     klare Startwerte und ausdrückliche Schrittweite). */
+  const zahlenDaten = [
+    // Klasse 1 (addsub1): 1er- und 2er-Schritte
+    ...[[0, 1], [4, 1], [10, 1], [12, 1], [0, 2], [2, 2], [4, 2], [6, 2], [8, 2]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.addsub1', min, schritt, c])),
+    // Klasse 2 (addsub2): 5er- und 10er-Schritte bis 100
+    ...[[0, 5], [10, 5], [20, 5], [30, 5], [50, 5], [0, 10], [20, 10], [40, 10]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.addsub2', min, schritt, c])),
+    // Klasse 3 (zr3): immer runde Startwerte (Vielfache von 50/100) mit 10er-, 20er-, 25er-, 50er- und 100er-Schritten
+    ...[[0, 100], [100, 100], [200, 100], [300, 100], [400, 100], [0, 50], [100, 50], [200, 50], [300, 50], [400, 50], [500, 50], [600, 50], [700, 50], [0, 25], [100, 25], [200, 25], [300, 25], [400, 25], [500, 25], [600, 25], [700, 25], [800, 25], [100, 20], [200, 20], [400, 20], [600, 20], [100, 10], [300, 10], [500, 10], [800, 10]].map(([min, schritt], i) => ['mathe.zr3', min, schritt, 1 + (i % 5)]),
+    // Klasse 4 (zr4): runde Tausender-Skalen
+    ...[[0, 1000], [10000, 1000], [20000, 2000], [50000, 5000], [10000, 2500], [20000, 2500], [30000, 2500], [40000, 5000]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.zr4', min, schritt, c])),
+    // Klasse 5 (zahlen5): große runde Skalen
+    ...[[0, 10000], [100000, 5000], [200000, 10000], [500000, 25000]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.zahlen5', min, schritt, c])),
   ];
-  const zahlen = skalen.flatMap(([skill, start, schritt, anzahl]) => Array.from({ length: anzahl }, (_, i) => {
-    const min = start + i * schritt;
-    const c = 1 + (i % 5);
+  const zahlen = zahlenDaten.map(([skill, min, schritt, c], i) => {
     const o = Array.from({ length: 7 }, (_, j) => String(min + j * schritt));
-    return { id: 'test-strahl-' + skill + '-' + i, skill, t: 'mc', interaktiv: 'zahlenstrahl', c, o, anspruch: 2,
-      q: 'Markiere ' + o[c] + ' auf dem Zahlenstrahl von ' + o[0] + ' bis ' + o.at(-1) + '.',
-      why: 'Jeder Schritt entspricht ' + schritt + '. Zähle ' + c + ' Schritte von ' + o[0] + ' nach rechts.' };
-  }));
+    const ziel = o[c];
+    return {
+      id: 'test-strahl-' + skill + '-' + i,
+      skill,
+      t: 'mc',
+      interaktiv: 'zahlenstrahl',
+      schritt,
+      c,
+      o,
+      anspruch: 2,
+      anweisung: 'Tippe den passenden Strich auf dem Zahlenstrahl an. Jeder Schritt zählt ' + schritt + '.',
+      q: 'Wo liegt ' + ziel + ' auf dem Zahlenstrahl von ' + o[0] + ' bis ' + o.at(-1) + '?',
+      why: 'Jeder Strich geht um ' + schritt + ' weiter. Zähle ' + c + (c === 1 ? ' Schritt' : ' Schritte') + ' von ' + o[0] + ' nach rechts: ' + o[0] + ' + ' + (c * schritt) + ' = ' + ziel + '.',
+    };
+  });
   const wortfolgen = [
-    ['deutsch.abc12', 'Ordne nach dem ABC', ['Affe Bär Dachs Fuchs', 'Apfel Banane Birne Kirsche', 'Dorf Garten Haus Schule', 'Dackel Dalmatiner Dogge Pudel', 'Ball Bank Baum Buch', 'Erde Feuer Luft Wasser', 'Anker Boot Hafen Segel', 'Ball Eis Kind Zelt', 'Fisch Frosch Käfer Kröte', 'Eiche Erle Esche Fichte', 'Fenster Lampe Stuhl Tisch', 'Meise Möwe Rabe Specht']],
-    ['deutsch.adjektive', 'Ordne von Grundform bis Höchststufe', ['alt älter ältesten', 'gut besser besten', 'hoch höher höchsten', 'nah näher nächsten', 'viel mehr meisten', 'groß größer größten', 'klein kleiner kleinsten', 'kalt kälter kältesten', 'lang länger längsten', 'kurz kürzer kürzesten', 'stark stärker stärksten', 'dunkel dunkler dunkelsten']],
-    ['deutsch.formen', 'Ordne von Präteritum über Präsens bis Futur I', [['ich ging', 'ich gehe', 'ich werde gehen'], ['wir lasen', 'wir lesen', 'wir werden lesen'], ['sie blieb', 'sie bleibt', 'sie wird bleiben'], ['er lief', 'er läuft', 'er wird laufen'], ['du sangst', 'du singst', 'du wirst singen'], ['ich schrieb', 'ich schreibe', 'ich werde schreiben'], ['wir waren', 'wir sind', 'wir werden sein'], ['sie aß', 'sie isst', 'sie wird essen'], ['er sah', 'er sieht', 'er wird sehen'], ['du kamst', 'du kommst', 'du wirst kommen']]],
+    ['deutsch.abc12', 'Ordne die Wörter nach dem ABC (von A bis Z).', 'Tippe zuerst das Wort an, das im Alphabet ganz vorne steht.', ['Affe Bär Dachs Fuchs', 'Apfel Banane Birne Kirsche', 'Dorf Garten Haus Schule', 'Dackel Dalmatiner Dogge Pudel', 'Ball Bank Baum Buch', 'Erde Feuer Luft Wasser', 'Anker Boot Hafen Segel', 'Ball Eis Kind Zelt', 'Fisch Frosch Käfer Kröte', 'Eiche Erle Esche Fichte', 'Fenster Lampe Stuhl Tisch', 'Meise Möwe Rabe Specht']],
+    ['deutsch.adjektive', 'Ordne das Adjektiv von der Grundform bis zur Höchststufe.', 'Beginne mit der Grundform, dann Vergleichsstufe, zuletzt die Höchststufe.', ['alt älter ältesten', 'gut besser besten', 'hoch höher höchsten', 'nah näher nächsten', 'viel mehr meisten', 'groß größer größten', 'klein kleiner kleinsten', 'kalt kälter kältesten', 'lang länger längsten', 'kurz kürzer kürzesten', 'stark stärker stärksten', 'dunkel dunkler dunkelsten']],
+    ['deutsch.formen', 'Ordne die Zeitformen: Vergangenheit → Gegenwart → Zukunft.', 'Tippe zuerst Präteritum (Vergangenheit), dann Präsens (Gegenwart), zuletzt Futur I (Zukunft) an.', [['ich ging', 'ich gehe', 'ich werde gehen'], ['wir lasen', 'wir lesen', 'wir werden lesen'], ['sie blieb', 'sie bleibt', 'sie wird bleiben'], ['er lief', 'er läuft', 'er wird laufen'], ['du sangst', 'du singst', 'du wirst singen'], ['ich schrieb', 'ich schreibe', 'ich werde schreiben'], ['wir waren', 'wir sind', 'wir werden sein'], ['sie aß', 'sie isst', 'sie wird essen'], ['er sah', 'er sieht', 'er wird sehen'], ['du kamst', 'du kommst', 'du wirst kommen']]],
   ];
-  const folgen = wortfolgen.flatMap(([skill, anweisung, reihen]) => reihen.map((reihe, i) => {
+  const folgen = wortfolgen.flatMap(([skill, frage, anweisung, reihen]) => reihen.map((reihe, i) => {
     const o = typeof reihe === 'string' ? reihe.split(' ') : reihe;
     const namen = skill === 'deutsch.adjektive' ? o.map((w, j) => j === 2 ? 'am ' + w : w) : o;
-    return { id: 'test-folge-' + skill + '-' + i, skill, t: 'folge', o: namen, c: namen.map((_, j) => j), anspruch: 2,
-      q: anweisung + ' · ' + namen.slice(1).reverse().concat(namen[0]).join(' / ') };
+    const qText = skill === 'deutsch.adjektive'
+      ? 'Steigere das Adjektiv „' + o[0] + '“ von der Grundform bis zur Höchststufe.'
+      : skill === 'deutsch.formen'
+        ? 'Ordne die Zeitformen zu „' + o[1] + '“: Vergangenheit → Gegenwart → Zukunft.'
+        : frage + ' (' + namen.slice().reverse().join(', ') + ')';
+    return {
+      id: 'test-folge-' + skill + '-' + i,
+      skill,
+      t: 'folge',
+      o: namen,
+      c: namen.map((_, j) => j),
+      anspruch: 2,
+      anweisung,
+      q: qText,
+      why: 'Richtige Reihenfolge: ' + namen.join(' → ') + '.',
+    };
   }));
   return zahlen.concat(folgen);
 }
@@ -33297,16 +33828,24 @@ function testInteraktiveAufgaben() {
       s += '</div>' + (fertig ? "" : '<div class="lp-knoepfe"><button class="btn btn-primary" data-lp="pruefen"' + (alleGewaehlt ? "" : " disabled") + '>' + window.__SYMBOL(l.pruefung ? "weiter" : "check") + (l.pruefung ? " Antwort abgeben" : " Prüfen") + "</button></div>");
     } else if (["mc", "multi", "folge"].includes(q.t)) {
       var strahl = q.interaktiv === "zahlenstrahl", folge = q.t === "folge";
-      if (strahl) s += '<div class="ent-strahl lp-test-strahl" role="group" aria-label="Zahlenstrahl">';
+      if (q.t === "multi") s += '<p class="fs-text">Mehrere Antworten können richtig sein — wähle alle passenden aus.</p>';
+      if (strahl) {
+        var schrittweite = q.schritt || (q.o.length > 1 ? Math.abs(Number(q.o[1]) - Number(q.o[0])) : 0);
+        s += '<div class="lp-strahl-box">'
+          + (schrittweite ? '<div class="lp-strahl-meta"><span>Schrittweite: <b>+' + h(schrittweite) + '</b></span><span>' + h(q.o[0]) + ' bis ' + h(q.o[q.o.length - 1]) + '</span></div>' : '')
+          + '<div class="ent-strahl lp-test-strahl" role="group" aria-label="Zahlenstrahl">';
+      }
       if (folge) s += '<p class="fs-text">Tippe die Einträge in der richtigen Reihenfolge an. Tippe erneut, um einen Eintrag zu lösen.</p>';
+      var mitteIdx = strahl ? Math.floor((q.o.length - 1) / 2) : -1;
       q.o.forEach(function (o, i) {
         var cls = "lp-opt";
         if (fertig) { if (q.t === "mc" ? i === q.c : (q.c || []).indexOf(i) >= 0) cls += " richtig"; else if (l.auswahl.indexOf(i) >= 0) cls += " falsch"; }
         else if (l.auswahl.indexOf(i) >= 0) cls += " an";
         var zeichen = /^[Il]$/.test(o) ? '<span class="lp-buchstabe" aria-hidden="true">' + o + '</span><span class="lp-buchstabe-name">' + (o === "I" ? "großes I" : "kleines L") + "</span>" : h(o);
         if (strahl) {
-          var rand = i === 0 || i === q.o.length - 1;
-          zeichen = '<span class="ent-strich" aria-hidden="true"></span><span aria-hidden="true">' + (rand ? h(o) : "") + '</span>';
+          var rand = i === 0 || i === q.o.length - 1, mitte = i === mitteIdx;
+          cls += rand ? " ist-rand" : mitte ? " ist-mitte" : "";
+          zeichen = '<span class="ent-strahl-pin" aria-hidden="true"></span><span class="ent-strich" aria-hidden="true"></span><span class="ent-strahl-zahl" aria-hidden="true">' + (rand ? h(o) : "") + '</span>';
         }
         var position = folge ? l.auswahl.indexOf(i) + 1 : 0;
         s += '<button type="button" class="' + cls + '" data-lp-opt="' + i + '"' + (fertig ? " disabled" : "")
@@ -33314,7 +33853,7 @@ function testInteraktiveAufgaben() {
           + ' aria-pressed="' + (l.auswahl.indexOf(i) >= 0) + '">' + zeichen
           + (folge ? ' <span data-lp-position>' + (position ? '· ' + position : '') + '</span>' : '') + "</button>";
       });
-      if (strahl) s += '</div>';
+      if (strahl) s += '</div></div>';
       if (folge) s += '<p class="lp-folge-stand" data-lp-folge-stand aria-live="polite">' + h(l.auswahl.map(function (i) { return q.o[i]; }).join(" → ")) + '</p>';
       if (!fertig) s += '<div class="lp-knoepfe"><button class="btn btn-primary" data-lp="pruefen"' + (l.auswahl.length && (!folge || l.auswahl.length === q.o.length) ? "" : " disabled") + ">" + window.__SYMBOL(l.pruefung ? "weiter" : "check") + (l.pruefung ? " Antwort abgeben" : " Prüfen") + "</button></div>";
     } else {
@@ -33445,9 +33984,14 @@ function testInteraktiveAufgaben() {
       var gr = grundlagenEmpfehlung(l.skill);
       var zeigeGrundlagen = !ok && (gr.empfohlen || (l.nachweisQuote < 60 && hatGrundlagenAufgaben(aufgabenVon(l.skill), aufgabenStufeFn())));
       var fehlerBlock = (l.nachweisFehler && l.nachweisFehler.length)
-        ? '<details class="kl-fehler"><summary>❌ ' + l.nachweisFehler.length + (l.nachweisFehler.length === 1 ? " Fehler" : " Fehler") + ' im Nachweis ansehen &amp; verstehen</summary><ol>'
-          + l.nachweisFehler.map(function (f) {
-            return '<li><div>' + f.frage + '</div><div class="kl-dein">Deine Antwort: ' + h(f.gegeben || "—") + '</div><div class="kl-richtig">Richtig: <b>' + h(f.loesung) + '</b></div>' + (f.why ? '<div class="kl-why">' + warumHtml(f.why) + '</div>' : '') + '</li>';
+        ? '<details class="kl-fehler"><summary><span class="kl-fehler-sum-titel">❌ ' + l.nachweisFehler.length + ' Fehler im Nachweis ansehen &amp; verstehen</span></summary><ol class="kl-fehler-liste">'
+          + l.nachweisFehler.map(function (f, idx) {
+            return '<li class="kl-fehler-karte"><div class="kl-fehler-kopf"><span class="kl-fehler-nr">Fehler ' + (idx + 1) + '</span></div>'
+              + '<div class="kl-fehler-frage">' + f.frage + '</div>'
+              + '<div class="kl-fehler-vergleich">'
+              + '<div class="kl-dein"><span class="kl-v-label">Deine Antwort</span><strong>' + h(f.gegeben || "—") + '</strong></div>'
+              + '<div class="kl-richtig"><span class="kl-v-label">Richtig</span><b>' + h(f.loesung) + '</b></div></div>'
+              + (f.why ? '<div class="kl-why">💡 ' + warumHtml(f.why) + '</div>' : '') + '</li>';
           }).join("") + '</ol></details>' : "";
       s += '<div class="lp-box" data-testid="lp-ergebnis" role="status"><h3 style="margin:0 0 8px">' + (ok ? "✔ Geschafft — Station gemeistert!" : "Noch nicht ganz")
         + "</h3><p>Im Nachweis " + l.richtig + " von " + l.liste.length + " richtig (" + l.nachweisQuote + " %).</p>"
@@ -33638,6 +34182,21 @@ function testInteraktiveAufgaben() {
     rerenderLp();
     document.querySelector("#view .lp-kopf h2")?.focus({ preventScroll: true });
   }
+  function klausurThemaTitel(sk) {
+    if (sk === "eigene-aufgaben") return "Eigene Aufgaben";
+    if (sk === "karteikarten") return "Karteikarten";
+    var vt = window.__KLAUSUR_VORLAGEN && window.__KLAUSUR_VORLAGEN.themaTitel(sk);
+    return vt || (SKILLS[sk] || {}).titel || sk;
+  }
+  function klausurBereichPill(eintrag) {
+    if (!eintrag) return "";
+    if (eintrag.skill === "karteikarten") return '<div class="kl-bereich-pill" data-testid="kl-bereich">🗂️ Karteikarten</div>';
+    var sk = SKILLS[eintrag.skill];
+    var fach = String((sk && sk.fach) || (eintrag.q && eintrag.q.fach) || "").replace(/^Pfad:/, "").replace(/\s*\(Erwachsene\)$/, "").trim();
+    var thema = klausurThemaTitel(eintrag.skill);
+    if (!fach && !thema) return "";
+    return '<div class="kl-bereich-pill" data-testid="kl-bereich">' + (fach ? '<strong>' + h(fach) + '</strong>' + (thema && thema !== fach ? ' · ' : '') : '') + (thema && thema !== fach ? h(thema) : '') + '</div>';
+  }
   function htmlKlausur(l) {
     var s = '<button class="back" data-lp="zurueck">← ' + (l.i >= l.liste.length ? "Zur Übersicht" : l.pruefung ? "Verlassen" : "Abbrechen") + '</button><div class="lp-kopf"><h2 tabindex="-1">' + (l.pruefung ? window.__SYMBOL("dokument") + " " : "") + h(l.titel) + "</h2></div>";
     if (!l.liste.length) return s + '<div class="lp-box">Für diese Auswahl gibt es noch keine Aufgaben.</div>';
@@ -33649,7 +34208,7 @@ function testInteraktiveAufgaben() {
         + '<div class="kl-balken" aria-hidden="true"><span style="width:' + Math.round(100 * l.i / l.liste.length) + '%"></span></div>';
       if (pausiert) return s + '<div class="lp-box"><h3>' + window.__SYMBOL("pause") + ' Test pausiert</h3>'
         + '<button type="button" class="btn btn-primary" data-lp="test-fortsetzen">' + window.__SYMBOL("play") + ' Test fortsetzen</button></div>';
-      s += frageHtml(q);
+      s += klausurBereichPill(l.liste[l.i]) + frageHtml(q);
       if (l.pruefung) s += '<div class="lp-knoepfe" role="group" aria-label="Teststeuerung für Eltern">'
         + Object.entries(testElternAktionen).map(function ([id, a]) {
           return '<button type="button" class="btn" data-lp="' + id + '">' + window.__SYMBOL(a.icon) + ' ' + a.text + '</button>';
@@ -33659,21 +34218,34 @@ function testInteraktiveAufgaben() {
     var a = l.ergebnis, min = Math.max(1, Math.round(((l.pruefung || !l.minuten ? l.dauer : l.verbraucht) || 0) / 60000));
     if (l.zeitAus) s += '<div class="lp-box kl-zeit" role="status" data-testid="kl-zeit-aus">⏰ Die Zeit war um. Nicht bearbeitete Aufgaben zählen als falsch — wie in der echten Arbeit.</div>';
     s += '<div class="kl-ergebnis" role="status" data-testid="kl-ergebnis"><div class="kl-note n' + a.note + '"><span>Note</span><b>' + a.note + "</b><small>" + h(a.notenwort) + "</small></div>"
-      + '<div class="kl-zahlen"><b>' + a.richtig + " von " + a.n + "</b> richtig (" + a.prozent + " %) · " + min + " Min.</div></div>";
-    s += '<h3 class="wo-h4">Je Station</h3><ul class="kl-stationen">' + a.jeStation.map(function (x) {
-      return '<li><span class="kl-st">' + h(x.titel) + '</span><span class="kl-wert">' + x.richtig + "/" + x.n + '</span><span class="kl-bar"><span style="width:' + Math.round(100 * x.anteil) + '%" class="' + (x.anteil >= 0.81 ? "gut" : x.anteil >= 0.67 ? "mittel" : "schwach") + '"></span></span></li>';
-    }).join("") + "</ul>";
+      + '<div class="kl-zahlen"><div class="kl-zahlen-haupt"><b>' + a.richtig + " von " + a.n + '</b> richtig</div>'
+      + '<div class="kl-zahlen-meta"><span class="kl-chip">' + a.prozent + ' %</span><span class="kl-chip">⏱ ' + min + ' Min.</span></div></div></div>';
+    s += '<section class="kl-auswertung-karte"><h3 class="wo-h4 kl-sektion-titel">Auswertung je Thema</h3><ul class="kl-stationen">' + a.jeStation.map(function (x) {
+      var stufeKl = x.anteil >= 0.81 ? "gut" : x.anteil >= 0.67 ? "mittel" : "schwach";
+      return '<li><span class="kl-st">' + h(x.titel) + '</span><span class="kl-wert ' + stufeKl + '">' + x.richtig + "/" + x.n + '</span><span class="kl-bar"><span style="width:' + Math.round(100 * x.anteil) + '%" class="' + stufeKl + '"></span></span></li>';
+    }).join("") + "</ul></section>";
     var uebbar = a.nacharbeiten.filter(function (x) { return SKILLS[x.skill] || (window.__KLAUSUR_VORLAGEN && window.__KLAUSUR_VORLAGEN.themaTitel(x.skill)); });
-    if (uebbar.length) s += '<div class="lp-box kl-nach" data-testid="kl-nacharbeiten"><b>🎯 Nacharbeiten:</b> ' + uebbar.map(function (x) {
-      if (SKILLS[x.skill]) return '<button class="btn" data-lp-ueben="' + h(x.skill) + '">' + h(x.titel) + " · geführt üben</button>";
-      return '<button class="btn" data-lp-vorlage-ueben="' + h(x.skill) + '">' + h(x.titel) + " · gezielt üben</button>";
-    }).join(" ") + "</div>";
-    else if (!a.nacharbeiten.length) s += '<div class="lp-box" style="background:var(--good-soft)">💪 Alle Stationen sitzen — so kann die Arbeit kommen.</div>';
+    if (uebbar.length) s += '<section class="lp-box kl-nach" data-testid="kl-nacharbeiten">'
+      + '<div class="kl-nach-kopf"><span class="kl-nach-titel">🎯 Nacharbeiten</span><span class="kl-nach-sub">Übe diese Themen noch einmal gezielt mit Erklärung:</span></div>'
+      + '<div class="kl-nach-liste">' + uebbar.map(function (x) {
+        if (SKILLS[x.skill]) return '<button type="button" class="btn kl-nach-knopf" data-lp-ueben="' + h(x.skill) + '"><span class="kl-nach-name">' + h(x.titel) + '</span><span class="kl-nach-aktion">geführt üben →</span></button>';
+        return '<button type="button" class="btn kl-nach-knopf" data-lp-vorlage-ueben="' + h(x.skill) + '"><span class="kl-nach-name">' + h(x.titel) + '</span><span class="kl-nach-aktion">gezielt üben →</span></button>';
+      }).join("") + '</div></section>';
+    else if (!a.nacharbeiten.length) s += '<div class="lp-box kl-top-box">💪 Alle Themen sitzen — so kann die Arbeit kommen!</div>';
     var falsch = l.antworten.filter(function (x) { return !x.ok; });
-    if (falsch.length) s += '<details class="kl-fehler"><summary>❌ ' + falsch.length + (falsch.length === 1 ? " Fehler" : " Fehler") + " ansehen</summary><ol>" + falsch.map(function (x) {
-      return "<li><div>" + (x.q.anweisung ? h(x.q.anweisung) + " " : "") + x.q.q + "</div>"
+    if (falsch.length) s += '<details class="kl-fehler"><summary><span class="kl-fehler-sum-titel">❌ ' + falsch.length + (falsch.length === 1 ? " Fehler ansehen" : " Fehler ansehen") + '</span><span class="kl-fehler-sum-hint">Tippen zum Aufklappen</span></summary><ol class="kl-fehler-liste">' + falsch.map(function (x, idx) {
+      var thema = klausurThemaTitel(x.skill);
+      return '<li class="kl-fehler-karte">'
+        + '<div class="kl-fehler-kopf"><span class="kl-fehler-nr">Fehler ' + (idx + 1) + '</span>' + (thema ? '<span class="kl-fehler-thema">' + h(thema) + '</span>' : '') + '</div>'
+        + (x.q.anweisung ? '<div class="kl-fehler-hinweis">' + h(x.q.anweisung) + '</div>' : '')
+        + '<div class="kl-fehler-frage">' + x.q.q + '</div>'
         + (x.q.grafik && window.__KLAUSUR_VORLAGEN ? window.__KLAUSUR_VORLAGEN.grafikHtml(x.q.grafik) : "")
-        + '<div class="kl-dein">Deine Antwort: ' + h(x.gegeben || "—") + '</div><div class="kl-richtig">Richtig: <b>' + h(loesungText(x.q)) + "</b></div>" + (x.q.why ? '<div class="kl-why">' + h(x.q.why) + "</div>" : "") + "</li>";
+        + '<div class="kl-fehler-vergleich">'
+        + '<div class="kl-dein"><span class="kl-v-label">Deine Antwort</span><strong>' + h(x.gegeben || "—") + '</strong></div>'
+        + '<div class="kl-richtig"><span class="kl-v-label">Richtig</span><b>' + h(loesungText(x.q)) + '</b></div>'
+        + '</div>'
+        + (x.q.why ? '<div class="kl-why">💡 ' + h(x.q.why) + '</div>' : "")
+        + '</li>';
     }).join("") + "</ol></details>";
     return s + '<div class="lp-knoepfe">' + (l.pruefung ? (istWochentest(l) && l.pruefung.zeitraum === window.__WOCHE?.aktuelleWoche() ? window.__WOCHE.wiederholenKnopf() : "") : '<button class="btn btn-primary" data-lp="klausur-nochmal" data-testid="kl-nochmal">🔁 Noch einmal — neue Aufgaben</button>') + '<button class="btn" data-lp="zurueck">Zur Übersicht</button></div>';
   }
@@ -42489,6 +43061,28 @@ function verschiebeSatzwort(slots, wort, ziel) {
 
   /* shuffle: für den Gleichlauf Kern ↔ Erzeugnis (mischen-probe.js prüft jede eingebettete Kopie) */
   window.__SATZBAU = { positionRichtig: satzPositionRichtig, verschiebe: verschiebeSatzwort };
+  var TEST_ANWEISUNG = {
+    wordclass: "Bestimme die Wortart.",
+    article: "Wähle den passenden Artikel (der, die oder das).",
+    ending: "Wähle die passende Wortendung für die Lücke.",
+    family: "Wähle alle Wörter aus derselben Wortfamilie (Mehrfachauswahl).",
+    affix: "Wähle die richtige Vorsilbe oder Nachsilbe.",
+    ss: "Wähle ß oder ss für die Lücke.",
+    double: "Wähle den richtigen einfachen oder doppelten Buchstaben.",
+    sounds: "Wähle den richtigen Buchstaben bzw. Laut für die Lücke.",
+    syllable: "Zähle oder bestimme die Silben.",
+    homophone: "Wähle das Wort mit der passenden Bedeutung.",
+    case: "Achte auf Groß- und Kleinschreibung.",
+    kasus: "Bestimme den richtigen Fall (Kasus).",
+    punct: "Wähle das passende Satzzeichen.",
+    crossword: "Löse die Rätselfrage.",
+    wordsearch: "Finde das gesuchte Wort in der Buchstabenreihe.",
+    rhyme: "Finde das passende Reimwort.",
+    alphabet: "Achte auf die Reihenfolge im Alphabet (ABC).",
+    chain: "Achte auf den letzten Buchstaben des Wortes.",
+    gap: "Wähle das passende Wort für die Lücke.",
+    sentence: "Achte auf den richtigen Satzbau."
+  };
   function testAufgaben(kennungen) {
     if (!kennungen.size) return [];
     return ["de", "en"].flatMap(function (sp) {
@@ -42496,10 +43090,11 @@ function verschiebeSatzwort(slots, wort, ziel) {
       return Object.keys(bestand).filter(function (typ) {
         return bestand[typ].some(function (q) { return kennungen.has(q.id); });
       }).flatMap(function (typ) {
+        var anweisung = TEST_ANWEISUNG[typ] || (sp === "en" ? "Wähle die passende englische Antwort." : "");
         return vorrat(bestand, typ, 0).filter(function (a) {
           return !a.mem && a.skill && a.o.length > 1 && a.a.length > 0 && a.a.length < a.o.length;
         }).map(function (a) {
-          return { id: a.id, skill: a.skill, t: a.a.length > 1 ? "multi" : "mc", q: h(ohneHtml(a.q)),
+          return { id: a.id, skill: a.skill, t: a.a.length > 1 ? "multi" : "mc", anweisung: anweisung, q: h(ohneHtml(a.q)),
             o: a.o.map(ohneHtml), c: a.a.length > 1 ? a.a : a.a[0], why: ohneHtml(a.why),
             anspruch: { low: 1, mid: 2, high: 3 }[a.level], uebungsformat: typ };
         });
@@ -44064,8 +44659,10 @@ function testErsatzaufgabe(fragen, belegt, aktuell, richtung, zufall = Math.rand
 }
 
 /** Frühere Aufgaben kommen erneut dran, wenn die letzte Antwort falsch oder
- * auffällig langsam war. Freie Plätze gehen an neue Varianten geübter Themen. */
-function wochentestMischung({ fragen, ereignisse, aktuell, jetzt, tage, n, geprueft = [] }) {
+ * auffällig langsam war. Freie Plätze gehen an neue Varianten geübter Themen.
+ * Bei `minVersuche >= 2` werden Themen und sichere Einzelübungen ausgelassen,
+ * die erst ein einziges Mal angezeigt wurden (außer es gibt gar keine anderen). */
+function wochentestMischung({ fragen, ereignisse, aktuell, jetzt, tage, n, geprueft = [], minVersuche = 1, auffuellen = false }) {
   if (n <= 0) return [];
   const kurz = (s) => s.length > 160 ? s.slice(0, 159) + '…' : s;
   const skillText = (skill, text) => skill + '|' + normTestFrage(kurz(String(text || '')));
@@ -44081,6 +44678,7 @@ function wochentestMischung({ fragen, ereignisse, aktuell, jetzt, tage, n, gepru
 
   const grenze = jetzt - tage * TAG;
   const letzte = new Map(), gelernt = new Map(), fokus = new Set(aktuell);
+  const skillZaehler = new Map(), frageZaehler = new Map();
   const schonGeprueft = new Set(geprueft.map(id => jeId.get(id)?.schluessel).filter(Boolean));
   const istTest = (e) => ['klausur', 'kartentest', 'diagnose'].includes(e.w);
   for (const e of ereignisse) {
@@ -44088,9 +44686,11 @@ function wochentestMischung({ fragen, ereignisse, aktuell, jetzt, tage, n, gepru
     const f = jeId.get(e.a) || jeText.get(skillText(e.s, e.q));
     const skill = f?.skill || e.s;
     if (!verfuegbareSkills.has(skill)) continue;
+    skillZaehler.set(skill, (skillZaehler.get(skill) || 0) + 1);
     if (!gelernt.has(skill) || gelernt.get(skill).t <= e.t)
       gelernt.set(skill, { t: e.t, level: f?.level || (Number(e.lv) || 2) });
     if (!f) continue;
+    frageZaehler.set(f.schluessel, (frageZaehler.get(f.schluessel) || 0) + 1);
     if (istTest(e)) schonGeprueft.add(f.schluessel);
     const alt = letzte.get(f.schluessel);
     if (!alt || alt.ereignis.t <= e.t) letzte.set(f.schluessel, { frage: f, ereignis: e });
@@ -44101,22 +44701,31 @@ function wochentestMischung({ fragen, ereignisse, aktuell, jetzt, tage, n, gepru
     }
   }
 
+  const genugSkills = new Set();
+  if (minVersuche > 1) {
+    for (const [sk, anzahl] of skillZaehler) if (anzahl >= minVersuche) genugSkills.add(sk);
+    for (const sk of fokus) if (verfuegbareSkills.has(sk)) genugSkills.add(sk);
+  }
+  const filterAktiv = minVersuche > 1 && genugSkills.size > 0;
+  const skillErlaubt = (sk) => !filterAktiv || genugSkills.has(sk);
+
   const schwellen = new Map();
   for (const [gruppe, werte] of zeiten) {
     if (werte.length < 5) continue;
     werte.sort((a, b) => a - b);
     schwellen.set(gruppe, Math.max(15000, 2 * werte[Math.floor(werte.length / 2)]));
   }
-  const versucht = [...letzte.values()].filter(x => x.ereignis.t >= grenze)
+  const versucht = [...letzte.values()].filter(x => x.ereignis.t >= grenze && skillErlaubt(x.frage.skill))
     .sort((a, b) => b.ereignis.t - a.ereignis.t);
   const fehler = versucht.filter(x => !x.ereignis.ok).map(x => x.frage);
   const langsam = versucht.filter(({ frage, ereignis }) => ereignis.ok && ereignis.d >=
     (schwellen.get(tempoGruppe(frage)) || (15 + frage.level * 10) * 1000)).map(x => x.frage);
   const langsameFragen = new Set(langsam.map(f => f.schluessel));
   const sichereUebungen = versucht.filter(({ frage, ereignis }) => ereignis.ok && !istTest(ereignis)
-    && !schonGeprueft.has(frage.schluessel) && !langsameFragen.has(frage.schluessel)).map(x => x.frage);
+    && !schonGeprueft.has(frage.schluessel) && !langsameFragen.has(frage.schluessel)
+    && (minVersuche <= 1 || (frageZaehler.get(frage.schluessel) || 0) >= minVersuche)).map(x => x.frage);
   const neu = vorrat.filter(f => !letzte.has(f.schluessel) && !schonGeprueft.has(f.schluessel));
-  const unterricht = neu.filter(f => gelernt.has(f.skill) || fokus.has(f.skill));
+  const unterricht = neu.filter(f => (gelernt.has(f.skill) && skillErlaubt(f.skill)) || fokus.has(f.skill));
   unterricht.sort((a, b) =>
     Number((gelernt.get(b.skill)?.t || 0) >= grenze || fokus.has(b.skill))
     - Number((gelernt.get(a.skill)?.t || 0) >= grenze || fokus.has(a.skill))
@@ -44150,15 +44759,75 @@ function wochentestMischung({ fragen, ereignisse, aktuell, jetzt, tage, n, gepru
   const sicherAb = auswahl.length;
   sammeln(sichereUebungen, Math.floor(n / 5), true);
   const sichereAnzahl = auswahl.length - sicherAb;
-  const varianten = gelernt.size || fokus.size ? unterricht : neu;
+  const varianten = (filterAktiv ? genugSkills.size : (gelernt.size || fokus.size)) ? unterricht : neu;
   const interaktiv = varianten.filter(f => f.q.interaktiv || f.q.t === 'folge');
   sammeln(interaktiv, Math.min(n - auswahl.length, Math.max(0, Math.floor(n / 4))));
   sammeln(varianten, n, true);
   sammeln(fehler, n, true);
   sammeln(langsam, n, true);
+  if (auffuellen && auswahl.length < n) {
+    sammeln(neu, n, true);
+    sammeln(vorrat, n, true);
+  }
   const maximalSicher = Math.floor((auswahl.length - sichereAnzahl) / 4);
   if (sichereAnzahl > maximalSicher) auswahl.splice(sicherAb + maximalSicher, sichereAnzahl - maximalSicher);
   return auswahl;
+}
+
+/** Ordnet eine Testliste sauber nach Fach-Blöcken und darin nach Thema (Skill);
+ *  Karteikarten stehen als eigener Block ganz am Ende. */
+function testNachFachUndThema(liste, fachVon) {
+  const gruppen = new Map();
+  const karten = [];
+  for (const eintrag of liste || []) {
+    if (eintrag.skill === 'karteikarten') {
+      karten.push(eintrag);
+      continue;
+    }
+    const fach = (fachVon && fachVon(eintrag)) || 'Sonstiges';
+    let themenMap = gruppen.get(fach);
+    if (!themenMap) {
+      themenMap = new Map();
+      gruppen.set(fach, themenMap);
+    }
+    const sk = eintrag.skill || 'allgemein';
+    let block = themenMap.get(sk);
+    if (!block) {
+      block = [];
+      themenMap.set(sk, block);
+    }
+    block.push(eintrag);
+  }
+  const out = [];
+  for (const themenMap of gruppen.values()) {
+    for (const block of themenMap.values()) out.push(...block);
+  }
+  return out.concat(karten);
+}
+
+/** Stellt einen Test nach ausdrücklichen Fachquoten der Eltern zusammen (z. B.
+ *  35 Mathematik, 30 Deutsch, 15 Englisch) — geordnet nach Fach und Thema. */
+function wochentestNachFaechern({ fragen, ereignisse, aktuell, jetzt, tage, fachQuoten, geprueft = [], minVersuche = 2 }) {
+  const out = [];
+  for (const [fach, quote] of Object.entries(fachQuoten || {})) {
+    const anzahl = Math.max(0, Math.floor(Number(quote) || 0));
+    if (!anzahl) continue;
+    const fachFragen = (fragen || []).filter((f) => (f.fach || f.q?.fach) === fach);
+    if (!fachFragen.length) continue;
+    const gezogen = wochentestMischung({
+      fragen: fachFragen,
+      ereignisse,
+      aktuell,
+      jetzt,
+      tage,
+      n: anzahl,
+      geprueft,
+      minVersuche,
+      auffuellen: true,
+    });
+    out.push(...testNachFachUndThema(gezogen, () => fach));
+  }
+  return out;
 }
 
 /** Zahlen der Woche (Montag bis Sonntag) um `jetzt`; `aktiv` (M23): gemessene Minuten je Tag. */
@@ -44206,7 +44875,7 @@ function wochenthemaFuerHeute(themen, heute) {
 
 /** Schwache Karten nach jüngsten Fehlern wählen. Beide Richtungen derselben Karte
  *  sowie Karten mit gleichem Aufgabentext belegen zusammen höchstens einen Platz. */
-function testKarten(kandidaten, ereignisse, jetzt, tage, anzahl) {
+function testKarten(kandidaten, ereignisse, jetzt, tage, anzahl, minVersuche = 1) {
   if (anzahl <= 0) return [];
   const ab = jetzt - tage * TAG;
   const letzte = new Map();
@@ -44219,6 +44888,8 @@ function testKarten(kandidaten, ereignisse, jetzt, tage, anzahl) {
   for (const k of kandidaten) {
     const st = k.stand || {}, e = letzte.get(k.id);
     if (st.bek || (e?.ok && !(e.d >= 25000))) continue;
+    const versuche = (st.ok || 0) + (st.bad || 0);
+    if (minVersuche > 1 && versuche > 0 && versuche < minVersuche) continue;
     const unsicher = st.bad > 0 && (st.b || 0) < 4 && st.bad >= (st.ok || 0);
     if (e || unsicher) schwach.push({ k, aktuell: e ? (e.ok ? 1 : 2) : 0, t: e?.t || st.ls || 0, fehler: st.bad || 0 });
   }
@@ -44257,28 +44928,61 @@ function testRestzeit(lauf, jetzt) {
 }
 
 function testInteraktiveAufgaben() {
-  const skalen = [
-    ['mathe.addsub1', 0, 1, 16], ['mathe.addsub2', 10, 5, 14], ['mathe.zr3', 100, 25, 30],
-    ['mathe.zr4', 10000, 2500, 24], ['mathe.zahlen5', 100000, 5000, 16],
+  /* Runde, schulnahe Zahlenstrahlen (immer 7 Markierungen = 6 gleiche Schritte,
+     klare Startwerte und ausdrückliche Schrittweite). */
+  const zahlenDaten = [
+    // Klasse 1 (addsub1): 1er- und 2er-Schritte
+    ...[[0, 1], [4, 1], [10, 1], [12, 1], [0, 2], [2, 2], [4, 2], [6, 2], [8, 2]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.addsub1', min, schritt, c])),
+    // Klasse 2 (addsub2): 5er- und 10er-Schritte bis 100
+    ...[[0, 5], [10, 5], [20, 5], [30, 5], [50, 5], [0, 10], [20, 10], [40, 10]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.addsub2', min, schritt, c])),
+    // Klasse 3 (zr3): immer runde Startwerte (Vielfache von 50/100) mit 10er-, 20er-, 25er-, 50er- und 100er-Schritten
+    ...[[0, 100], [100, 100], [200, 100], [300, 100], [400, 100], [0, 50], [100, 50], [200, 50], [300, 50], [400, 50], [500, 50], [600, 50], [700, 50], [0, 25], [100, 25], [200, 25], [300, 25], [400, 25], [500, 25], [600, 25], [700, 25], [800, 25], [100, 20], [200, 20], [400, 20], [600, 20], [100, 10], [300, 10], [500, 10], [800, 10]].map(([min, schritt], i) => ['mathe.zr3', min, schritt, 1 + (i % 5)]),
+    // Klasse 4 (zr4): runde Tausender-Skalen
+    ...[[0, 1000], [10000, 1000], [20000, 2000], [50000, 5000], [10000, 2500], [20000, 2500], [30000, 2500], [40000, 5000]].flatMap(([min, schritt]) => [1, 3, 5].map((c) => ['mathe.zr4', min, schritt, c])),
+    // Klasse 5 (zahlen5): große runde Skalen
+    ...[[0, 10000], [100000, 5000], [200000, 10000], [500000, 25000]].flatMap(([min, schritt]) => [1, 2, 4, 5].map((c) => ['mathe.zahlen5', min, schritt, c])),
   ];
-  const zahlen = skalen.flatMap(([skill, start, schritt, anzahl]) => Array.from({ length: anzahl }, (_, i) => {
-    const min = start + i * schritt;
-    const c = 1 + (i % 5);
+  const zahlen = zahlenDaten.map(([skill, min, schritt, c], i) => {
     const o = Array.from({ length: 7 }, (_, j) => String(min + j * schritt));
-    return { id: 'test-strahl-' + skill + '-' + i, skill, t: 'mc', interaktiv: 'zahlenstrahl', c, o, anspruch: 2,
-      q: 'Markiere ' + o[c] + ' auf dem Zahlenstrahl von ' + o[0] + ' bis ' + o.at(-1) + '.',
-      why: 'Jeder Schritt entspricht ' + schritt + '. Zähle ' + c + ' Schritte von ' + o[0] + ' nach rechts.' };
-  }));
+    const ziel = o[c];
+    return {
+      id: 'test-strahl-' + skill + '-' + i,
+      skill,
+      t: 'mc',
+      interaktiv: 'zahlenstrahl',
+      schritt,
+      c,
+      o,
+      anspruch: 2,
+      anweisung: 'Tippe den passenden Strich auf dem Zahlenstrahl an. Jeder Schritt zählt ' + schritt + '.',
+      q: 'Wo liegt ' + ziel + ' auf dem Zahlenstrahl von ' + o[0] + ' bis ' + o.at(-1) + '?',
+      why: 'Jeder Strich geht um ' + schritt + ' weiter. Zähle ' + c + (c === 1 ? ' Schritt' : ' Schritte') + ' von ' + o[0] + ' nach rechts: ' + o[0] + ' + ' + (c * schritt) + ' = ' + ziel + '.',
+    };
+  });
   const wortfolgen = [
-    ['deutsch.abc12', 'Ordne nach dem ABC', ['Affe Bär Dachs Fuchs', 'Apfel Banane Birne Kirsche', 'Dorf Garten Haus Schule', 'Dackel Dalmatiner Dogge Pudel', 'Ball Bank Baum Buch', 'Erde Feuer Luft Wasser', 'Anker Boot Hafen Segel', 'Ball Eis Kind Zelt', 'Fisch Frosch Käfer Kröte', 'Eiche Erle Esche Fichte', 'Fenster Lampe Stuhl Tisch', 'Meise Möwe Rabe Specht']],
-    ['deutsch.adjektive', 'Ordne von Grundform bis Höchststufe', ['alt älter ältesten', 'gut besser besten', 'hoch höher höchsten', 'nah näher nächsten', 'viel mehr meisten', 'groß größer größten', 'klein kleiner kleinsten', 'kalt kälter kältesten', 'lang länger längsten', 'kurz kürzer kürzesten', 'stark stärker stärksten', 'dunkel dunkler dunkelsten']],
-    ['deutsch.formen', 'Ordne von Präteritum über Präsens bis Futur I', [['ich ging', 'ich gehe', 'ich werde gehen'], ['wir lasen', 'wir lesen', 'wir werden lesen'], ['sie blieb', 'sie bleibt', 'sie wird bleiben'], ['er lief', 'er läuft', 'er wird laufen'], ['du sangst', 'du singst', 'du wirst singen'], ['ich schrieb', 'ich schreibe', 'ich werde schreiben'], ['wir waren', 'wir sind', 'wir werden sein'], ['sie aß', 'sie isst', 'sie wird essen'], ['er sah', 'er sieht', 'er wird sehen'], ['du kamst', 'du kommst', 'du wirst kommen']]],
+    ['deutsch.abc12', 'Ordne die Wörter nach dem ABC (von A bis Z).', 'Tippe zuerst das Wort an, das im Alphabet ganz vorne steht.', ['Affe Bär Dachs Fuchs', 'Apfel Banane Birne Kirsche', 'Dorf Garten Haus Schule', 'Dackel Dalmatiner Dogge Pudel', 'Ball Bank Baum Buch', 'Erde Feuer Luft Wasser', 'Anker Boot Hafen Segel', 'Ball Eis Kind Zelt', 'Fisch Frosch Käfer Kröte', 'Eiche Erle Esche Fichte', 'Fenster Lampe Stuhl Tisch', 'Meise Möwe Rabe Specht']],
+    ['deutsch.adjektive', 'Ordne das Adjektiv von der Grundform bis zur Höchststufe.', 'Beginne mit der Grundform, dann Vergleichsstufe, zuletzt die Höchststufe.', ['alt älter ältesten', 'gut besser besten', 'hoch höher höchsten', 'nah näher nächsten', 'viel mehr meisten', 'groß größer größten', 'klein kleiner kleinsten', 'kalt kälter kältesten', 'lang länger längsten', 'kurz kürzer kürzesten', 'stark stärker stärksten', 'dunkel dunkler dunkelsten']],
+    ['deutsch.formen', 'Ordne die Zeitformen: Vergangenheit → Gegenwart → Zukunft.', 'Tippe zuerst Präteritum (Vergangenheit), dann Präsens (Gegenwart), zuletzt Futur I (Zukunft) an.', [['ich ging', 'ich gehe', 'ich werde gehen'], ['wir lasen', 'wir lesen', 'wir werden lesen'], ['sie blieb', 'sie bleibt', 'sie wird bleiben'], ['er lief', 'er läuft', 'er wird laufen'], ['du sangst', 'du singst', 'du wirst singen'], ['ich schrieb', 'ich schreibe', 'ich werde schreiben'], ['wir waren', 'wir sind', 'wir werden sein'], ['sie aß', 'sie isst', 'sie wird essen'], ['er sah', 'er sieht', 'er wird sehen'], ['du kamst', 'du kommst', 'du wirst kommen']]],
   ];
-  const folgen = wortfolgen.flatMap(([skill, anweisung, reihen]) => reihen.map((reihe, i) => {
+  const folgen = wortfolgen.flatMap(([skill, frage, anweisung, reihen]) => reihen.map((reihe, i) => {
     const o = typeof reihe === 'string' ? reihe.split(' ') : reihe;
     const namen = skill === 'deutsch.adjektive' ? o.map((w, j) => j === 2 ? 'am ' + w : w) : o;
-    return { id: 'test-folge-' + skill + '-' + i, skill, t: 'folge', o: namen, c: namen.map((_, j) => j), anspruch: 2,
-      q: anweisung + ' · ' + namen.slice(1).reverse().concat(namen[0]).join(' / ') };
+    const qText = skill === 'deutsch.adjektive'
+      ? 'Steigere das Adjektiv „' + o[0] + '“ von der Grundform bis zur Höchststufe.'
+      : skill === 'deutsch.formen'
+        ? 'Ordne die Zeitformen zu „' + o[1] + '“: Vergangenheit → Gegenwart → Zukunft.'
+        : frage + ' (' + namen.slice().reverse().join(', ') + ')';
+    return {
+      id: 'test-folge-' + skill + '-' + i,
+      skill,
+      t: 'folge',
+      o: namen,
+      c: namen.map((_, j) => j),
+      anspruch: 2,
+      anweisung,
+      q: qText,
+      why: 'Richtige Reihenfolge: ' + namen.join(' → ') + '.',
+    };
   }));
   return zahlen.concat(folgen);
 }
@@ -44845,14 +45549,26 @@ function eintragSaeubern(e, id) {
 
   /* ---------- Wochen-, Monats- und eigene Tests ---------- */
   var VORGABEN = TESTARTEN, interaktiveAufgaben = testInteraktiveAufgaben();
-  function kartenAnzahl(n) { return Number.isInteger(n) && n >= 0 && n <= 50 ? n : 0; }
+  var MAX_AUFGABEN = 120, MAX_MINUTEN = 240, MAX_KARTEN = 100;
+  function kartenAnzahl(n) { return Number.isInteger(n) && n >= 0 && n <= MAX_KARTEN ? n : 0; }
   function einstellung(art, stand) {
     var basis = VORGABEN[art];
     var wahl = (stand.einstellungen || {})[art] || {};
     function wert(k, max) { return Number.isInteger(wahl[k]) && wahl[k] >= 1 && wahl[k] <= max ? wahl[k] : basis[k]; }
-    var anzahl = wert("anzahl", 50);
-    return { titel: basis.titel, anzahl: anzahl, minuten: wert("minuten", 120),
-      karten: wahl.karten == null ? Math.max(1, Math.round(anzahl / 5)) : Math.min(anzahl, kartenAnzahl(wahl.karten)) };
+    var anzahl = wert("anzahl", MAX_AUFGABEN);
+    return { titel: basis.titel, anzahl: anzahl, minuten: wert("minuten", MAX_MINUTEN),
+      karten: wahl.karten == null ? Math.max(1, Math.round(anzahl / 5)) : Math.min(anzahl, kartenAnzahl(wahl.karten)),
+      fachQuoten: wahl.fachQuoten && typeof wahl.fachQuoten === "object" ? wahl.fachQuoten : null };
+  }
+  function fachNameSauber(name) { return String(name || "").replace(/^Pfad:/, "").replace(/\s*\(Erwachsene\)$/, "").trim() || "Sonstiges"; }
+  function fachNameVon(eintrag) {
+    if (!eintrag) return "Sonstiges";
+    if (eintrag.skill === "karteikarten") return "Karteikarten";
+    var L = LP(), sk = L && L.SKILLS && L.SKILLS[eintrag.skill];
+    return fachNameSauber(eintrag.fach || (eintrag.q && eintrag.q.fach) || (sk && sk.fach));
+  }
+  function hatFachQuoten(q) {
+    return !!(q && typeof q === "object" && Object.values(q).some(function (v) { return Number(v) > 0; }));
   }
   function monatJetzt() { return datum(Date.now()).slice(0, 7); }
   function stationenFuerTests() {
@@ -44885,10 +45601,9 @@ function eintragSaeubern(e, id) {
     if (!n || !window.__KARTEN) return [];
     var jetzt = Date.now(), tage = art === "woche" ? 7 : 31;
     var vorrat = window.__KARTEN.testVorrat(log, jetzt - tage * 86400000);
-    return testKarten(vorrat, log, jetzt, tage, n).map(function (k) { return { skill: "karteikarten", q: k.q }; });
+    return testKarten(vorrat, log, jetzt, tage, n, art === "eigen" ? 1 : 2).map(function (k) { return { skill: "karteikarten", q: k.q }; });
   }
-  function aufgabenFuer(art, n, log) {
-    if (n <= 0) return [];
+  function fragenPoolFuer(art, log) {
     var L = LP(), stationen = stationenFuerTests(), klasse = L.klasse();
     var gelernt = new Set(log.filter(function (e) { return e.s && (e.ok === 0 || e.ok === 1); }).map(function (e) { return e.s; }));
     var fokus = new Set(themen().flatMap(function (t) { return t.skills; }));
@@ -44904,10 +45619,13 @@ function eintragSaeubern(e, id) {
       }
       return naehe(a) - naehe(b);
     });
+    var fachJeSkill = new Map();
+    stationen.forEach(function (s) { fachJeSkill.set(s.skill, fachNameSauber(s.fach)); });
     var text = document.createElement("template");
     function kandidat(skill, q) {
       text.innerHTML = q.q;
-      return { skill: skill, q: q, text: text.content.textContent, level: window.__LERNMODELL.aufgabenLevel(q) };
+      var fach = fachJeSkill.get(skill) || fachNameSauber(q.fach || (L.SKILLS[skill] && L.SKILLS[skill].fach));
+      return { skill: skill, fach: fach, q: q, text: text.content.textContent, level: window.__LERNMODELL.aufgabenLevel(q) };
     }
     var fragen = stationen.flatMap(function (s) {
       return L.aufgabenVon(s.skill).map(function (q) { return kandidat(s.skill, q); });
@@ -44926,8 +45644,18 @@ function eintragSaeubern(e, id) {
       if (skills.has(q.skill)) fragen.push(kandidat(q.skill, q));
     });
     var aktuell = stationen.filter(function (s) { return fokus.has(s.skill) || fortgeschritten.has(s.zustand); }).map(function (s) { return s.skill; });
-    return wochentestMischung({ fragen: fragen, ereignisse: log, aktuell: aktuell, jetzt: Date.now(), tage: VORGABEN[art].tage,
-      n: n, geprueft: laden().testaufgaben });
+    return { fragen: fragen, aktuell: aktuell };
+  }
+  function aufgabenFuer(art, n, log, fachQuoten) {
+    var pool = fragenPoolFuer(art, log);
+    if (hatFachQuoten(fachQuoten)) {
+      return wochentestNachFaechern({ fragen: pool.fragen, ereignisse: log, aktuell: pool.aktuell, jetzt: Date.now(), tage: VORGABEN[art].tage,
+        fachQuoten: fachQuoten, geprueft: laden().testaufgaben, minVersuche: 2 });
+    }
+    if (n <= 0) return [];
+    var gemischt = wochentestMischung({ fragen: pool.fragen, ereignisse: log, aktuell: pool.aktuell, jetzt: Date.now(), tage: VORGABEN[art].tage,
+      n: n, geprueft: laden().testaufgaben, minVersuche: 2 });
+    return testNachFachUndThema(testReihenfolge(gemischt), fachNameVon);
   }
   function testReihenfolge(liste) {
     for (var i = liste.length - 1; i > 0; i--) {
@@ -44944,7 +45672,7 @@ function eintragSaeubern(e, id) {
       return q && { skill: x.skill, q: q };
     }).filter(Boolean);
   }
-  var testEntwurf, wiederholung;
+  var testEntwurf, wiederholung, fachWahlOffen = null;
   function wirdWiederholt(t) { return t.art === "woche" && wiederholung === (profil()?.id + "|" + t.id); }
   function testErgebnis(v, art, zeitraum) {
     if (art === "woche") return v.wochen[zeitraum]?.test;
@@ -44961,16 +45689,17 @@ function eintragSaeubern(e, id) {
     if (!t) return null;
     var ergebnis = testErgebnis(v, art, zeitraum);
     return { id: id, art: art, zeitraum: zeitraum, titel: t.titel, minuten: t.minuten, anzahl: t.anzahl || t.aufgaben.length,
-      karten: t.karten || 0, lauf: lauf, ergebnis: ergebnis, eigen: eigen, tab: VORGABEN[art]?.tab || "eigener-test" };
+      karten: t.karten || 0, fachQuoten: t.fachQuoten || null, lauf: lauf, ergebnis: ergebnis, eigen: eigen, tab: VORGABEN[art]?.tab || "eigener-test" };
   }
   function testListe(t) {
     var log = ereignisse(), lernstand = log.length + "|" + (log[log.length - 1]?.i || "");
+    var quotenKey = t.fachQuoten ? JSON.stringify(t.fachQuoten) : "";
     if (!testEntwurf || t.id !== testEntwurf.id || schluessel() !== testEntwurf.profil || t.anzahl !== testEntwurf.anzahl
-        || t.karten !== testEntwurf.karten || lernstand !== testEntwurf.lernstand) {
+        || t.karten !== testEntwurf.karten || quotenKey !== testEntwurf.quotenKey || lernstand !== testEntwurf.lernstand) {
       var karten = kartenFuer(t.art, t.karten, log);
       var liste = t.eigen ? aufgabenEigene(t.eigen).concat(karten)
-        : testReihenfolge(aufgabenFuer(t.art, t.anzahl - karten.length, log)).concat(karten);
-      testEntwurf = { id: t.id, profil: schluessel(), anzahl: t.anzahl, karten: t.karten, lernstand: lernstand, liste: liste };
+        : aufgabenFuer(t.art, hatFachQuoten(t.fachQuoten) ? t.anzahl : t.anzahl - karten.length, log, t.fachQuoten).concat(karten);
+      testEntwurf = { id: t.id, profil: schluessel(), anzahl: t.anzahl, karten: t.karten, quotenKey: quotenKey, lernstand: lernstand, liste: liste };
     }
     return testEntwurf.liste;
   }
@@ -45196,11 +45925,52 @@ function eintragSaeubern(e, id) {
     var liste = testListe(t), n = liste.length, karten = liste.filter(function (x) { return x.skill === "karteikarten"; }).length;
     if (!n && t.eigen && !t.anzahl && t.karten) return s + "<p>Für diesen Test sind momentan keine schwierigen Karteikarten verfügbar.</p></div>";
     if (!n || (t.eigen && n - karten !== t.anzahl)) return s + "<p>Für diesen Test fehlen Aufgaben aus der Auswahl.</p></div>";
-    var beschreibung = art === "eigen" ? "Von den Eltern zusammengestellt" : "Schwierige Aufgaben und neue Varianten aus deinen Lernthemen";
+    var beschreibung = art === "eigen" ? "Von den Eltern zusammengestellt" : "Aufgeteilt nach Fach und Thema — ohne Themen, die erst einmal angezeigt wurden";
+    var fachZaehler = new Map();
+    liste.forEach(function (x) { var fn = fachNameVon(x); fachZaehler.set(fn, (fachZaehler.get(fn) || 0) + 1); });
     s += '<p class="hb-sub">' + beschreibung + '</p><div class="wo-test-fakten"><span>' + window.__SYMBOL("dokument") + " " + n + (n === 1 ? " Aufgabe" : " Aufgaben")
       + (karten ? " · davon " + karten + (karten === 1 ? " Karteikarte" : " Karteikarten") : "")
-      + "</span><span>" + window.__SYMBOL("zeit") + " " + t.minuten + " Min.</span></div>"
-      + "<p>Die Zeit beginnt beim Start. Deine Auswertung siehst du nach der letzten Aufgabe oder wenn die Zeit abläuft.</p>";
+      + "</span><span>" + window.__SYMBOL("zeit") + " " + t.minuten + " Min.</span></div>";
+    if (fachZaehler.size) {
+      s += '<div class="wo-test-faecher" data-testid="wo-test-faecher">'
+        + Array.from(fachZaehler.entries()).map(function (e) {
+          return '<span class="wo-fach-chip"><strong>' + h(e[0]) + "</strong> · " + e[1] + "</span>";
+        }).join("") + "</div>";
+    }
+    if (art !== "eigen") {
+      var offen = fachWahlOffen === (profil()?.id + "|" + t.id);
+      if (!offen) {
+        s += '<div class="wo-fachwahl-bar"><button type="button" class="btn" data-wo="fachwahl-oeffnen" data-testid="wo-fachwahl-oeffnen">'
+          + window.__SYMBOL("einstellung") + ' Fächer &amp; Aufgabenanzahl wählen (Eltern)</button></div>';
+      } else {
+        var log = ereignisse(), pool = fragenPoolFuer(art, log);
+        var verfuegbar = new Map();
+        pool.fragen.forEach(function (f) { verfuegbar.set(f.fach, (verfuegbar.get(f.fach) || 0) + 1); });
+        var verfuegbareKarten = kartenFuer(art, MAX_KARTEN, log).length;
+        var zeilen = Array.from(verfuegbar.entries()).map(function (e) {
+          var fName = e[0], maxF = Math.min(MAX_AUFGABEN, e[1]);
+          var aktuellerWert = hatFachQuoten(t.fachQuoten) ? (Number(t.fachQuoten[fName]) || 0) : (fachZaehler.get(fName) || 0);
+          return '<label class="wo-fachwahl-zeile"><span><b>' + h(fName) + '</b><small>' + e[1] + ' verfügbar</small></span>'
+            + '<input type="number" min="0" max="' + maxF + '" value="' + aktuellerWert + '" data-wo-fach-menge="' + h(fName) + '"></label>';
+        }).join("");
+        if (verfuegbareKarten > 0 || t.karten > 0) {
+          zeilen += '<label class="wo-fachwahl-zeile"><span><b>Karteikarten</b><small>' + verfuegbareKarten + ' fällig/schwierig</small></span>'
+            + '<input type="number" min="0" max="' + Math.min(MAX_KARTEN, Math.max(verfuegbareKarten, t.karten)) + '" value="' + karten + '" name="karten"></label>';
+        }
+        s += '<form class="lp-box wo-fachwahl" data-wo-fachwahl data-testid="wo-fachwahl">'
+          + '<div class="wo-fachwahl-kopf"><h3>Fächer &amp; Aufgabenanzahl (Eltern-Modus)</h3>'
+          + '<button type="button" class="btn" data-wo="fachwahl-zu">Schließen</button></div>'
+          + '<p class="fs-text">Wähle für jedes Fach, wie viele Aufgaben im Test drankommen sollen (auch über 70 Aufgaben möglich, bis ' + MAX_AUFGABEN + ').</p>'
+          + '<div class="wo-fachwahl-gitter">' + zeilen + '</div>'
+          + '<div class="wo-fachwahl-meta">'
+          + '<label>Zeitlimit (Minuten) <input type="number" name="minuten" min="1" max="' + MAX_MINUTEN + '" value="' + t.minuten + '" required></label>'
+          + '<span class="wo-fachwahl-summe" data-testid="wo-fachwahl-summe">Gesamt: <b>' + n + '</b> Aufgaben</span></div>'
+          + '<div class="wo-knoepfe"><button type="submit" class="btn btn-primary" data-testid="wo-fachwahl-speichern">Auswahl übernehmen</button>'
+          + '<button type="button" class="btn" data-wo="fachwahl-auto" data-testid="wo-fachwahl-auto">Automatisch (Standard)</button></div>'
+          + '</form>';
+      }
+    }
+    s += "<p>Die Zeit beginnt beim Start. Deine Auswertung siehst du nach der letzten Aufgabe oder wenn die Zeit abläuft.</p>";
     s += "<p>Mit der Eltern-PIN kann der Test pausiert werden.</p>";
     if (art !== "woche") return s + '<button class="btn btn-primary" data-wo="beginnen">Test starten</button></div>';
     s += '<p class="wo-h4">' + (kind ? "Wie viele von " + n + " schaffst du?" : "Wie viele von " + n + " erwarten Sie?") + "</p>";
@@ -45277,16 +46047,16 @@ function eintragSaeubern(e, id) {
       + '<nav class="wo-verwaltung-reiter" aria-label="Testverwaltung">' + reiter("vorgaben", "plan", "Testvorgaben", true) + reiter("eigener", "stift", "Eigenen Test erstellen", false) + '</nav>'
       + '<form id="wo-panel-vorgaben" data-wo-einstellungen><div class="wo-einstellungen">' + Object.keys(VORGABEN).map(function (art) {
         var e = einstellung(art, stand);
-        return '<fieldset><legend>' + window.__SYMBOL(art === "woche" ? "plan" : "dokument") + " " + e.titel + '</legend><div class="wo-felder">' + zahl(art + "-anzahl", "Aufgaben", e.anzahl, 50)
-          + zahl(art + "-minuten", "Minuten", e.minuten, 120)
-          + zahl(art + "-karten", "Davon Karteikarten (bis zu)", e.karten, 50, 0)
+        return '<fieldset><legend>' + window.__SYMBOL(art === "woche" ? "plan" : "dokument") + " " + e.titel + '</legend><div class="wo-felder">' + zahl(art + "-anzahl", "Aufgaben", e.anzahl, MAX_AUFGABEN)
+          + zahl(art + "-minuten", "Minuten", e.minuten, MAX_MINUTEN)
+          + zahl(art + "-karten", "Davon Karteikarten (bis zu)", e.karten, MAX_KARTEN, 0)
           + "</div></fieldset>";
-      }).join("") + '</div><p class="fs-text">Schwierige Karteikarten zählen zur Gesamtzahl. Freie Plätze werden mit Fachaufgaben gefüllt.</p><div class="wo-verwaltung-fuss"><span class="wo-meldung" role="status"></span><button class="btn btn-primary">Vorgaben speichern</button></div></form>'
+      }).join("") + '</div><p class="fs-text">Schwierige Karteikarten zählen zur Gesamtzahl. Freie Plätze werden mit Fachaufgaben gefüllt (bis zu ' + MAX_AUFGABEN + ' Aufgaben).</p><div class="wo-verwaltung-fuss"><span class="wo-meldung" role="status"></span><button class="btn btn-primary">Vorgaben speichern</button></div></form>'
       + '<form id="wo-panel-eigener" data-wo-eigener-test hidden>'
       + '<div class="wo-bearbeiten"><div class="wo-eingabe">'
-      + '<div class="wo-test-daten"><label>Name des Tests<input name="titel" required maxlength="80" placeholder="z. B. Brüche im Alltag"></label>' + zahl("minuten", "Minuten", 15, 120) + '</div>'
+      + '<div class="wo-test-daten"><label>Name des Tests<input name="titel" required maxlength="80" placeholder="z. B. Brüche im Alltag"></label>' + zahl("minuten", "Minuten", 15, MAX_MINUTEN) + '</div>'
       + '<section class="wo-bereich"><h3>' + window.__SYMBOL("karte") + ' Karteikarten</h3>'
-      + zahl("karten", "Schwierige Karten zusätzlich (bis zu)", 0, 50, 0)
+      + zahl("karten", "Schwierige Karten zusätzlich (bis zu)", 0, MAX_KARTEN, 0)
       + '<p class="fs-text">Beim Start werden bis zu dieser Anzahl schwierige Karten aus dem Profil ergänzt.</p></section>'
       + '<section class="wo-bereich"><h3>' + window.__SYMBOL("lernen") + ' Aufgabensammlung</h3>'
       + '<label>Thema aus der Aufgabensammlung<select name="station"><option value="">Thema wählen</option>'
@@ -45319,7 +46089,7 @@ function eintragSaeubern(e, id) {
     function uebersichtZeichnen() {
       var textaufgaben = textZeilen().map(liesZeile).filter(Boolean), n = ausgewaehlt.length + textaufgaben.length;
       var karten = kartenAnzahl(formular.elements.karten.valueAsNumber);
-      formular.querySelector(".wo-test-anzahl").textContent = n + " von 50 Aufgaben" + (karten ? " · dazu bis zu " + karten + " Karteikarten" : "");
+      formular.querySelector(".wo-test-anzahl").textContent = n + " von " + MAX_AUFGABEN + " Aufgaben" + (karten ? " · dazu bis zu " + karten + " Karteikarten" : "");
       formular.querySelector(".wo-test-leer").hidden = n > 0;
       formular.querySelector(".wo-test-auswahl").innerHTML = ausgewaehlt.map(function (x, i) {
         return '<li><span>' + h(x.frage) + '</span><button type="button" class="btn" data-wo-test-entfernen="' + i + '" aria-label="Aufgabe ' + (i + 1) + ' entfernen">' + window.__SYMBOL("kreuz") + '</button></li>';
@@ -45366,8 +46136,8 @@ function eintragSaeubern(e, id) {
       }
       if (t.dataset.woVerwaltung === "hinzu") {
         var q = LP().aufgabenVon(thema.value).find(function (x) { return x.id === aufgabe.value; });
-        if (q && ausgewaehlt.length < 50) ausgewaehlt.push({ skill: thema.value, id: q.id, frage: frageText(q.q) });
-        else formular.querySelector(".wo-meldung").textContent = "Ein Test kann bis zu 50 Aufgaben enthalten.";
+        if (q && ausgewaehlt.length < MAX_AUFGABEN) ausgewaehlt.push({ skill: thema.value, id: q.id, frage: frageText(q.q) });
+        else formular.querySelector(".wo-meldung").textContent = "Ein Test kann bis zu " + MAX_AUFGABEN + " Aufgaben enthalten.";
         auswahlZeichnen();
         (aufgabe.disabled ? thema : aufgabe).focus();
       }
@@ -45409,8 +46179,8 @@ function eintragSaeubern(e, id) {
         aufgaben.push(textaufgabe);
       }
       var karten = kartenAnzahl(formular.elements.karten.valueAsNumber), n = aufgaben.length + karten;
-      if (!titel || !n || n > 50) {
-        meldung.textContent = "Der Test braucht einen Namen und insgesamt 1 bis 50 Aufgaben oder Karteikarten.";
+      if (!titel || !n || n > MAX_AUFGABEN) {
+        meldung.textContent = "Der Test braucht einen Namen und insgesamt 1 bis " + MAX_AUFGABEN + " Aufgaben oder Karteikarten.";
         return;
       }
       var v = laden(), id = "test-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9);
@@ -45437,6 +46207,54 @@ function eintragSaeubern(e, id) {
   render = renderNeu;
   try { window.render = renderNeu; } catch (e) {}
   function neu() { try { render(); } catch (e) {} }
+  async function fachwahlOeffnen() {
+    var art = TEST_TABS[kstate.tab], p = profil();
+    if (!art || art === "eigen" || !p) return;
+    if (p.type === "kid" && window.__PROFILSCHUTZ && !await window.__PROFILSCHUTZ.elternOk("Fächer und Aufgabenanzahl legen die Eltern fest.")) return;
+    if (profil()?.id !== p.id) return;
+    var det = testDetails(art, undefined, true);
+    if (!det) return;
+    fachWahlOffen = p.id + "|" + det.id;
+    neu();
+  }
+  function fachwahlSpeichern(form) {
+    var art = TEST_TABS[kstate.tab], p = profil();
+    if (!art || art === "eigen" || !p) return;
+    var quoten = {}, fachSumme = 0;
+    form.querySelectorAll("[data-wo-fach-menge]").forEach(function (inp) {
+      var n = Math.max(0, Math.min(MAX_AUFGABEN, Math.floor(Number(inp.value) || 0)));
+      quoten[inp.getAttribute("data-wo-fach-menge")] = n;
+      fachSumme += n;
+    });
+    var kartenInp = form.elements.karten;
+    var karten = kartenInp ? Math.max(0, Math.min(MAX_KARTEN, Math.floor(Number(kartenInp.value) || 0))) : 0;
+    var gesamt = fachSumme + karten;
+    if (gesamt < 1 || gesamt > MAX_AUFGABEN) {
+      var sumEl = form.querySelector('[data-testid="wo-fachwahl-summe"]');
+      if (sumEl) sumEl.innerHTML = 'Bitte insgesamt <b>1 bis ' + MAX_AUFGABEN + '</b> Aufgaben wählen (aktuell ' + gesamt + ').';
+      return;
+    }
+    var min = Math.max(1, Math.min(MAX_MINUTEN, Math.floor(Number(form.elements.minuten.value) || VORGABEN[art].minuten)));
+    var v = laden();
+    v.einstellungen = v.einstellungen || {};
+    v.einstellungen[art] = { anzahl: gesamt, minuten: min, karten: karten, fachQuoten: quoten };
+    speichern(v);
+    testEntwurf = null;
+    fachWahlOffen = null;
+    neu();
+  }
+  function fachwahlZuruecksetzen() {
+    var art = TEST_TABS[kstate.tab];
+    if (!art || art === "eigen") return;
+    var v = laden();
+    if (v.einstellungen && v.einstellungen[art]) {
+      delete v.einstellungen[art].fachQuoten;
+      speichern(v);
+    }
+    testEntwurf = null;
+    fachWahlOffen = null;
+    neu();
+  }
   var ziel = typeof window.addEventListener === "function" ? window : document;
   ziel.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target.closest("[data-wo],[data-wo-start],[data-wo-vorhersage],[data-wo-stimmung],[data-wo-eigen]") : null;
@@ -45450,7 +46268,10 @@ function eintragSaeubern(e, id) {
     }
     else if (t.hasAttribute("data-wo-vorhersage")) return testStarten(+t.getAttribute("data-wo-vorhersage"));
     else if (was === "beginnen" && TEST_TABS[kstate.tab]) return testStarten(undefined, TEST_TABS[kstate.tab], kstate.tab === "eigener-test" ? kstate.woEigen : undefined);
-    else if (t.hasAttribute("data-wo-eigen")) { testEntwurf = null; kstate.woTermin = null; kstate.woEigen = t.getAttribute("data-wo-eigen"); kstate.tab = "eigener-test"; }
+    else if (was === "fachwahl-oeffnen") return fachwahlOeffnen();
+    else if (was === "fachwahl-zu") { fachWahlOffen = null; }
+    else if (was === "fachwahl-auto") return fachwahlZuruecksetzen();
+    else if (t.hasAttribute("data-wo-eigen")) { testEntwurf = null; fachWahlOffen = null; kstate.woTermin = null; kstate.woEigen = t.getAttribute("data-wo-eigen"); kstate.tab = "eigener-test"; }
     else if (t.hasAttribute("data-wo-stimmung")) { if (entwurf) entwurf.stimmung = t.getAttribute("data-wo-stimmung"); }
     else if (was === "test") return testOeffnen();
     else if (was === "wiederholen") return wiederholen(testDetails("woche"));
@@ -45459,22 +46280,34 @@ function eintragSaeubern(e, id) {
     else if (was === "ergebnis-entfernen") return bewertungEntfernen(t.dataset.woWoche, Number(t.dataset.woZeit));
     else if (was === "monat") return testOeffnen("monat");
     else if (was === "rueckblick") { entwurf = null; kstate.tab = "rueckblick"; }
-    else if (was === "zurueck") { kstate.tab = kstate.woTermin ? "kalender" : "hub-fortschritt"; kstate.woTermin = null; }
+    else if (was === "zurueck") { fachWahlOffen = null; kstate.tab = kstate.woTermin ? "kalender" : "hub-fortschritt"; kstate.woTermin = null; }
     else if (was === "speichern" && entwurf && entwurf.stimmung) { setzeWoche(entwurf.mo, "rueckblick", { stimmung: entwurf.stimmung, antworten: entwurf.antworten.slice(), am: Date.now() }); entwurf = null; kstate.tab = "hub-fortschritt"; }
     neu();
   }, true);
   ziel.addEventListener("input", function (e) {
     var i = e.target && e.target.getAttribute && e.target.getAttribute("data-wo-antwort");
     if (i != null && entwurf) entwurf.antworten[+i] = e.target.value;
+    var form = e.target && e.target.closest ? e.target.closest("[data-wo-fachwahl]") : null;
+    if (form) {
+      var summe = 0;
+      form.querySelectorAll("[data-wo-fach-menge]").forEach(function (inp) { summe += Math.max(0, Math.floor(Number(inp.value) || 0)); });
+      if (form.elements.karten) summe += Math.max(0, Math.floor(Number(form.elements.karten.value) || 0));
+      var sumEl = form.querySelector('[data-testid="wo-fachwahl-summe"]');
+      if (sumEl) sumEl.innerHTML = 'Gesamt: <b>' + summe + '</b> Aufgaben' + (summe > MAX_AUFGABEN ? ' (max. ' + MAX_AUFGABEN + ')' : '');
+    }
   }, true);
 
   ziel.addEventListener("submit", function (e) {
+    if (e.target.matches("[data-wo-fachwahl]")) {
+      e.preventDefault();
+      return fachwahlSpeichern(e.target);
+    }
     if (!e.target.matches("[data-wo-schaetzung]")) return;
     e.preventDefault();
     testStarten(e.target.elements.schaetzung.valueAsNumber);
   }, true);
   function testOeffnen(art = "woche", termin = null) {
-    testEntwurf = wiederholung = null;
+    testEntwurf = wiederholung = fachWahlOffen = null;
     kstate.woTermin = termin && { ...termin, profil: profil()?.id };
     kstate.tab = VORGABEN[art].tab;
     neu();
@@ -55579,7 +56412,7 @@ try{if(typeof render==="function")render()}catch(e){}
 try{var hp=document.querySelector("header p");
     if(hp&&hp.innerHTML.indexOf("Mathematik")<0){hp.innerHTML=hp.innerHTML.replace(/<b>v[0-9.]+<\/b>/,"").replace(/\s·\s*$/,"")+' · Lernen · Üben · Prüfen · <b>v3.3.0</b>'}
     var fw=document.querySelector("footer .wrap");
-    if(fw&&fw.innerHTML.indexOf("1.36")<0){fw.innerHTML=fw.innerHTML.replace(/Version [0-9.]+/g,"Version 3.3.0 · Stand 11.12.2026 17:14")}}catch(e){}
+    if(fw&&fw.innerHTML.indexOf("1.36")<0){fw.innerHTML=fw.innerHTML.replace(/Version [0-9.]+/g,"Version 3.3.0 · Stand 11.12.2026 18:15")}}catch(e){}
 })();
 
 </script>
